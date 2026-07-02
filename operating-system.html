@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quality Coffee Systems — Operating System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --qcs-espresso:#241811; --qcs-espresso-2:#2E211A; --qcs-espresso-soft:#3A2A20; --qcs-ink:#211915;
+    --qcs-red:#C33A2B; --qcs-red-light:#DB574A; --qcs-red-deep:#9E2C20;
+    --qcs-copper:#B27A45; --qcs-copper-deep:#8A5C31; --qcs-copper-tint:#F0E4D4;
+    --qcs-steam:#6A7580;
+    --page:#F5F1EB; --paper:#FFFFFF; --linen-2:#FBF7F1; --bone:#F1EADF;
+    --border:#E7DECF; --border-strong:#D8CCB8; --border-dark:#3A2A20;
+    --text-primary:#241811; --text-secondary:#5C5148; --text-muted:#8C8074;
+    --text-on-dark:#F5F1EB; --text-on-dark-soft:rgba(245,241,235,.60);
+    --success:#3F8C6E; --success-soft:#DDEFE7;
+    --warning:#C9852E; --warning-soft:#F7EBD5;
+    --danger:#C0392B; --danger-soft:#F7E1DE;
+    --info:#3C6E9E; --info-soft:#DEEAF3;
+    --m-hub:#C33A2B; --m-erp:#3F8C6E; --m-machines:#7A4535; --m-crm:#7A5C9E; --m-service:#C9852E; --m-reports:#6A7580;
+    --font-display:'Space Grotesk',-apple-system,sans-serif;
+    --font-sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+    --r-sm:6px; --r-md:9px; --r-lg:12px; --r-xl:16px; --r-pill:999px;
+    --shadow-card:0 1px 3px rgba(36,24,17,.05), 0 4px 14px rgba(36,24,17,.05);
+    --shadow-lift:0 10px 28px rgba(36,24,17,.13);
+    --ls-wide:.08em;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--page);color:var(--text-primary);font-family:var(--font-sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#d8ccb8;border-radius:6px;border:2px solid var(--page)}
+
+  /* Package bar */
+  .pkg-bar{display:flex;align-items:center;gap:16px;background:#1B120D;border-bottom:1px solid #3A2A20;padding:0 20px;height:44px;position:relative;z-index:60}
+  .pkg-bar .home{display:flex;align-items:center;gap:9px;color:var(--qcs-copper);font-weight:600;font-size:13px;letter-spacing:.03em;white-space:nowrap}
+  .pkg-bar .links{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap}
+  .pkg-bar .links a{color:#C9BCA9;font-size:12.5px;padding:6px 12px;border-radius:7px;transition:.15s}
+  .pkg-bar .links a:hover{color:#fff;background:rgba(245,241,235,.08)}
+  .pkg-bar .links a.on{color:#1B120D;background:var(--qcs-copper);font-weight:600}
+
+  /* Shell */
+  .shell{display:flex;height:calc(100vh - 44px)}
+  .sidebar{width:78px;flex-shrink:0;background:var(--qcs-espresso);border-right:1px solid var(--border-dark);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:4px;overflow-y:auto}
+  .sb-logo{width:42px;height:42px;border-radius:11px;background:var(--qcs-red);display:grid;place-items:center;margin-bottom:10px;flex-shrink:0}
+  .sb-ico{position:relative;width:50px;height:50px;border-radius:12px;display:grid;place-items:center;color:#9B8A7C;cursor:pointer;transition:.15s;flex-shrink:0}
+  .sb-ico:hover{color:var(--page);background:rgba(245,241,235,.06)}
+  .sb-ico.active{color:#fff;background:rgba(245,241,235,.09)}
+  .sb-ico.active::before{content:'';position:absolute;left:-14px;top:11px;bottom:11px;width:4px;border-radius:0 4px 4px 0;background:var(--acc,var(--qcs-red))}
+  .sb-ico .lbl{position:absolute;left:64px;background:var(--qcs-ink);color:#fff;font-size:12px;font-weight:500;padding:5px 10px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transform:translateX(-4px);transition:.15s;z-index:80;box-shadow:var(--shadow-lift)}
+  .sb-ico:hover .lbl{opacity:1;transform:translateX(0)}
+  .sb-div{width:34px;height:1px;background:var(--border-dark);margin:8px 0;flex-shrink:0}
+  .sb-spacer{flex:1}
+  .sb-avatar{width:38px;height:38px;border-radius:var(--r-pill);background:var(--qcs-espresso-soft);border:1px solid var(--qcs-copper);color:var(--qcs-copper);display:grid;place-items:center;font-family:var(--font-display);font-weight:600;font-size:13px;flex-shrink:0}
+
+  .main{flex:1;display:flex;flex-direction:column;min-width:0}
+  .topbar{height:60px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 26px;gap:18px;flex-shrink:0;z-index:40}
+  .tb-title{display:flex;flex-direction:column}
+  .tb-title .crumb{font-size:11px;font-weight:600;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--text-muted)}
+  .tb-title h1{font-family:var(--font-display);font-weight:600;font-size:19px;color:var(--qcs-ink);letter-spacing:-.01em}
+  .tb-tabs{display:flex;gap:3px;margin-left:8px;flex-wrap:wrap}
+  .tb-tab{font-size:13px;font-weight:500;color:var(--text-secondary);padding:7px 13px;border-radius:8px;cursor:pointer;transition:.15s;white-space:nowrap}
+  .tb-tab:hover{background:var(--linen-2);color:var(--qcs-ink)}
+  .tb-tab.on{background:var(--qcs-espresso);color:#fff;font-weight:600}
+  .tb-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:var(--paper);display:grid;place-items:center;color:var(--text-secondary);cursor:pointer;transition:.15s;position:relative}
+  .icon-btn:hover{border-color:var(--border-strong);color:var(--qcs-ink)}
+  .icon-btn .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--qcs-red);border:1.5px solid var(--paper)}
+
+  .panel{flex:1;overflow-y:auto;padding:26px 30px 60px}
+  .maxw{max-width:1220px;margin:0 auto}
+
+  /* Utility blocks */
+  .kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .kpi{background:var(--paper);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--shadow-card)}
+  .kpi .kl{font-size:11px;font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--text-muted)}
+  .kpi .kv{font-family:var(--font-display);font-weight:600;font-size:26px;color:var(--qcs-ink);margin-top:5px;line-height:1.1}
+  .kpi .ks{font-size:11px;margin-top:3px;font-weight:600;color:var(--text-muted)}
+  .kpi .ks.up{color:var(--success)} .kpi .ks.warn{color:var(--warning)} .kpi .ks.down{color:var(--danger)}
+
+  .card{background:var(--paper);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--shadow-card)}
+  .card-h{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border)}
+  .card-h h3{font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--qcs-ink)}
+  .card-h .sub{font-size:12px;color:var(--text-muted)}
+  .card-b{padding:6px 4px}
+
+  table{width:100%;border-collapse:collapse}
+  th{font-size:11px;font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--text-muted);text-align:left;padding:11px 16px;border-bottom:1px solid var(--border);white-space:nowrap}
+  td{padding:12px 16px;font-size:13.5px;border-bottom:1px solid var(--border);color:var(--text-primary)}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:var(--linen-2)}
+  .mono{font-family:var(--font-mono);font-size:12px;color:var(--text-secondary)}
+  .strong{font-weight:600;color:var(--qcs-ink)}
+  .muted{color:var(--text-muted)}
+  .num{font-family:var(--font-display);font-weight:600}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:var(--r-pill);white-space:nowrap}
+  .b-ok{background:var(--success-soft);color:#2c6552}
+  .b-low{background:var(--danger-soft);color:var(--qcs-red-deep)}
+  .b-transit{background:var(--info-soft);color:#2b567c}
+  .b-order{background:var(--warning-soft);color:#8a5a1c}
+  .b-warranty{background:var(--qcs-copper-tint);color:var(--qcs-copper-deep)}
+  .b-grey{background:var(--bone);color:var(--text-muted);border:1px solid var(--border)}
+  .b-plum{background:#EBE4F3;color:#5c467c}
+
+  .btn{font-family:var(--font-sans);font-weight:600;font-size:13px;border-radius:var(--r-md);padding:9px 15px;border:1px solid transparent;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+  .btn-primary{background:var(--qcs-red);color:#fff}
+  .btn-primary:hover{background:var(--qcs-red-deep)}
+  .btn-dark{background:var(--qcs-espresso);color:var(--page)}
+  .btn-dark:hover{background:var(--qcs-espresso-soft)}
+  .btn-ghost{background:var(--paper);color:var(--qcs-ink);border-color:var(--border-strong)}
+  .btn-ghost:hover{border-color:var(--qcs-red);color:var(--qcs-red)}
+  .btn-sm{padding:6px 11px;font-size:12px}
+
+  .pills{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+  .pill{font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--paper);color:var(--text-secondary);cursor:pointer;transition:.15s}
+  .pill:hover{border-color:var(--qcs-copper);color:var(--qcs-ink)}
+  .pill.on{background:var(--qcs-espresso);color:#fff;border-color:var(--qcs-espresso)}
+
+  .section-title{font-family:var(--font-display);font-weight:600;font-size:17px;color:var(--qcs-ink);margin:4px 0 16px}
+  .split{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+  @media(max-width:1000px){.split{grid-template-columns:1fr}.kgrid{grid-template-columns:1fr 1fr}}
+
+  /* Hub */
+  .hero-hub{background:linear-gradient(120deg,var(--qcs-espresso),var(--qcs-espresso-2));border-radius:var(--r-xl);padding:26px 30px;color:var(--text-on-dark);margin-bottom:22px;position:relative;overflow:hidden}
+  .hero-hub h2{font-family:var(--font-display);font-weight:600;font-size:26px;letter-spacing:-.01em}
+  .hero-hub p{color:var(--text-on-dark-soft);margin-top:5px;font-size:14px;max-width:560px}
+  .hero-hub .wm{position:absolute;right:-20px;top:-20px;width:220px;opacity:.08;color:var(--qcs-copper)}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:1000px){.tiles{grid-template-columns:1fr 1fr}}
+  .tile{background:var(--paper);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow-card);cursor:pointer;transition:.18s;position:relative;overflow:hidden}
+  .tile:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+  .tile .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;margin-bottom:12px}
+  .tile h4{font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--qcs-ink)}
+  .tile p{font-size:12.5px;color:var(--text-secondary);margin-top:3px}
+  .tile .stat{margin-top:12px;font-size:12px;color:var(--text-muted);display:flex;gap:14px}
+  .tile .stat b{font-family:var(--font-display);color:var(--qcs-ink)}
+  .feed-item{display:flex;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border)}
+  .feed-item:last-child{border-bottom:0}
+  .feed-dot{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;flex-shrink:0}
+  .feed-item .ft{font-size:13px;color:var(--qcs-ink)}
+  .feed-item .ft b{font-weight:600}
+  .feed-item .fm{font-size:11.5px;color:var(--text-muted);margin-top:1px}
+  .attn{display:flex;gap:11px;align-items:flex-start;padding:13px 16px;border-radius:var(--r-lg);border:1px solid var(--border);margin-bottom:10px;background:var(--paper)}
+  .attn.red{border-left:3px solid var(--danger)} .attn.amber{border-left:3px solid var(--warning)} .attn.blue{border-left:3px solid var(--info)}
+  .attn .at{font-size:13px;font-weight:600;color:var(--qcs-ink)}
+  .attn .am{font-size:12px;color:var(--text-secondary);margin-top:1px}
+
+  /* Machines module */
+  .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:1000px){.mgrid{grid-template-columns:1fr 1fr}}
+  @media(max-width:680px){.mgrid{grid-template-columns:1fr}}
+  .mcard{background:var(--paper);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--shadow-card);transition:.18s;cursor:pointer}
+  .mcard:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+  .mcard .band{height:5px;background:var(--m-machines)}
+  .mphoto{aspect-ratio:4/3;background:var(--bone);display:grid;place-items:center;color:var(--border-strong);border-bottom:1px solid var(--border);position:relative}
+  .mphoto .ph{font-size:11px;letter-spacing:var(--ls-wide);text-transform:uppercase}
+  .mphoto .btag{position:absolute;top:9px;left:9px;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);background:rgba(255,255,255,.85);padding:3px 8px;border-radius:var(--r-pill)}
+  .mphoto .sbadge{position:absolute;top:9px;right:9px}
+  .mbody{padding:15px 17px 17px}
+  .mbody .mt{font-size:11px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;color:var(--qcs-copper-deep)}
+  .mbody h4{font-family:var(--font-display);font-weight:600;font-size:15.5px;color:var(--qcs-ink);margin:5px 0 8px}
+  .mbody .mmeta{display:flex;gap:16px;font-size:12px;color:var(--text-secondary);padding-top:11px;border-top:1px solid var(--border);margin-top:4px}
+  .mbody .mmeta b{font-family:var(--font-display);font-weight:600;color:var(--qcs-ink);display:block}
+  .mbody .price{font-family:var(--font-display);font-weight:600;font-size:17px;color:var(--qcs-ink)}
+
+  /* CRM / chat */
+  .crm-wrap{display:grid;grid-template-columns:300px 1fr;gap:0;border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;background:var(--paper);box-shadow:var(--shadow-card);height:600px}
+  .conv-list{border-right:1px solid var(--border);overflow-y:auto;background:var(--linen-2)}
+  .conv{display:flex;gap:11px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:.12s}
+  .conv:hover{background:var(--bone)}
+  .conv.on{background:var(--paper);box-shadow:inset 3px 0 0 var(--qcs-red)}
+  .conv .av{width:38px;height:38px;border-radius:var(--r-pill);background:var(--qcs-espresso);color:var(--qcs-copper);display:grid;place-items:center;font-family:var(--font-display);font-weight:600;font-size:13px;flex-shrink:0}
+  .conv .cn{font-weight:600;font-size:13.5px;color:var(--qcs-ink);display:flex;justify-content:space-between}
+  .conv .cn .tm{font-size:11px;color:var(--text-muted);font-weight:400}
+  .conv .cp{font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .conv .unread{width:8px;height:8px;border-radius:50%;background:var(--qcs-red);align-self:center;flex-shrink:0}
+  .chat{display:flex;flex-direction:column;min-width:0}
+  .chat-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border)}
+  .chat-h .av{width:40px;height:40px;border-radius:var(--r-pill);background:var(--qcs-espresso);color:var(--qcs-copper);display:grid;place-items:center;font-family:var(--font-display);font-weight:600}
+  .chat-h .nm{font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--qcs-ink)}
+  .chat-h .st{font-size:11.5px;color:var(--text-muted)}
+  .chat-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;background:var(--linen-2)}
+  .msg{max-width:74%;padding:10px 14px;border-radius:14px;font-size:13.5px;line-height:1.5}
+  .msg.them{align-self:flex-start;background:var(--paper);border:1px solid var(--border);border-bottom-left-radius:4px}
+  .msg.me{align-self:flex-end;background:var(--qcs-espresso);color:var(--text-on-dark);border-bottom-right-radius:4px}
+  .msg .mtime{display:block;font-size:10px;margin-top:4px;opacity:.6}
+  .chat-in{display:flex;gap:9px;padding:14px 16px;border-top:1px solid var(--border)}
+  .chat-in input{flex:1;border:1px solid var(--border-strong);border-radius:var(--r-pill);padding:10px 16px;font-family:var(--font-sans);font-size:13.5px;background:var(--linen-2)}
+  .chat-in input:focus{outline:2px solid var(--qcs-red);border-color:var(--qcs-red);background:#fff}
+
+  /* Service / dispatch */
+  .disp{display:grid;grid-template-columns:340px 1fr;gap:18px}
+  @media(max-width:1000px){.disp{grid-template-columns:1fr}}
+  .run{border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:12px;overflow:hidden;background:var(--paper);cursor:pointer;transition:.15s}
+  .run:hover{border-color:var(--border-strong)}
+  .run.on{border-color:var(--qcs-copper);box-shadow:0 0 0 1px var(--qcs-copper)}
+  .run-h{display:flex;align-items:center;gap:11px;padding:13px 15px}
+  .run-h .av{width:36px;height:36px;border-radius:10px;background:var(--qcs-espresso);color:#fff;display:grid;place-items:center;flex-shrink:0}
+  .run-h .rn{font-weight:600;font-size:14px;color:var(--qcs-ink)}
+  .run-h .rm{font-size:11.5px;color:var(--text-muted)}
+  .run-prog{height:5px;background:var(--bone);border-radius:3px;margin:0 15px 13px;overflow:hidden}
+  .run-prog i{display:block;height:100%;background:var(--m-service);border-radius:3px}
+  .stop{display:flex;gap:12px;padding:13px 16px;border-radius:var(--r-lg);border:1px solid var(--border);margin-bottom:9px;background:var(--paper);cursor:pointer;transition:.15s}
+  .stop:hover{background:var(--linen-2)}
+  .stop.sel{border-color:var(--qcs-copper);box-shadow:0 0 0 1px var(--qcs-copper)}
+  .stop .seq{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-weight:600;font-size:12px;flex-shrink:0;border:2px solid var(--border-strong);color:var(--text-muted)}
+  .stop.done .seq{background:var(--success);border-color:var(--success);color:#fff}
+  .stop.enroute .seq{background:var(--info);border-color:var(--info);color:#fff}
+  .stop.next .seq{background:var(--qcs-red);border-color:var(--qcs-red);color:#fff}
+  .stop .sc{font-weight:600;font-size:13.5px;color:var(--qcs-ink)}
+  .stop .sd{font-size:12px;color:var(--text-secondary);margin-top:1px}
+  .stop .se{font-size:11px;color:var(--text-muted);margin-top:3px}
+  .map{background:linear-gradient(135deg,#EEE7DA,#E4DBCB);border:1px solid var(--border);border-radius:var(--r-xl);height:230px;position:relative;overflow:hidden;margin-bottom:16px}
+  .map .grid-lines{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:44px 44px;opacity:.5}
+  .map .route{position:absolute;left:8%;top:70%;right:10%;height:0;border-top:3px dashed var(--qcs-copper);transform:rotate(-14deg);transform-origin:left}
+  .map .pin{position:absolute;width:30px;height:30px;border-radius:50% 50% 50% 2px;transform:rotate(45deg);display:grid;place-items:center;box-shadow:var(--shadow-lift)}
+  .map .pin span{transform:rotate(-45deg);color:#fff;font-family:var(--font-display);font-weight:600;font-size:12px}
+  .map .truck{position:absolute;background:var(--qcs-red);color:#fff;padding:5px 11px;border-radius:var(--r-pill);font-size:11px;font-weight:600;box-shadow:var(--shadow-lift);display:flex;align-items:center;gap:5px}
+  .check{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .check:last-child{border-bottom:0}
+  .check .box{width:19px;height:19px;border-radius:5px;border:2px solid var(--border-strong);flex-shrink:0;display:grid;place-items:center}
+  .check.done .box{background:var(--success);border-color:var(--success)}
+  .check.done{color:var(--text-muted)}
+
+  .empty{padding:40px;text-align:center;color:var(--text-muted)}
+  .placeholder-mod{display:grid;place-items:center;padding:70px 20px;text-align:center}
+  .placeholder-mod .ic{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;color:#fff;margin:0 auto 18px}
+  .placeholder-mod h3{font-family:var(--font-display);font-weight:600;font-size:20px;color:var(--qcs-ink)}
+  .placeholder-mod p{color:var(--text-secondary);max-width:420px;margin:8px auto 0}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--qcs-espresso);color:#fff;padding:12px 20px;border-radius:var(--r-pill);font-size:13px;font-weight:500;box-shadow:var(--shadow-lift);opacity:0;pointer-events:none;transition:.25s;z-index:200}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="pkg-bar">
+  <a class="home" href="#">
+    <svg width="17" height="17" viewBox="0 0 48 48" fill="none"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="3.2"/><path d="M34 22h4a5 5 0 0 1 0 10h-4" stroke="currentColor" stroke-width="3.2"/><path d="M18 8c-1.5 2-1.5 3.5 0 5.5M24 7c-1.5 2-1.5 3.5 0 5.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+    Quality Coffee Systems
+  </a>
+  <div class="links">
+    <a href="index.html">Proposal</a>
+    <a href="design-system.html">Design System</a>
+    <a class="on" href="operating-system.html">Operating System</a>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="panel"><div class="maxw" id="view"></div></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ICONS
+   ============================================================ */
+const IC = {
+  hub:'<path d="M4 13h7V4H4v9Zm0 7h7v-5H4v5Zm9 0h7V11h-7v9Zm0-16v5h7V4h-7Z"/>',
+  erp:'<path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>',
+  machines:'<path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z" transform="scale(0.5)"/><path d="M17 11h2a2.5 2.5 0 0 1 0 5h-2" transform="scale(1)"/><path d="M6 10h11v3a5.5 5.5 0 0 1-5.5 5.5h-0A5.5 5.5 0 0 1 6 13v-3Z"/><path d="M9 4c-.8 1-.8 1.8 0 2.8M12.5 3.5c-.8 1-.8 1.8 0 2.8" stroke-linecap="round"/>',
+  crm:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>',
+  service:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.3L4 17v3h3l5.4-5.3a4 4 0 0 0 5.3-5.4l-2.5 2.5-2.1-.5-.5-2.1 2.6-2.4Z"/>',
+  reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/>',
+  bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  truck:'<path d="M3 13h13l3-3M16 6l3 3M5 21h6M8 17v4"/><circle cx="7" cy="13" r="2"/>',
+  box:'<path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/>',
+  cart:'<circle cx="9" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/><path d="M2 3h3l2.4 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L23 7H6"/>',
+  wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.3L4 17v3h3l5.4-5.3a4 4 0 0 0 5.3-5.4l-2.5 2.5-2.1-.5-.5-2.1 2.6-2.4Z"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6Z"/>',
+  chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+  check:'<path d="M5 13l4 4L19 7"/>'
+};
+function svg(name,size=20,sw=1.8){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[name]||''}</svg>`}
+
+/* ============================================================
+   MODULE REGISTRY
+   ============================================================ */
+const MODULES = [
+  {id:'hub',      name:'Centre',            icon:'hub',      acc:'var(--m-hub)'},
+  {id:'erp',      name:'ERP Core',          icon:'erp',      acc:'var(--m-erp)'},
+  {id:'machines', name:'Machines',          icon:'machines', acc:'var(--m-machines)'},
+  {id:'crm',      name:'Booking & CRM',     icon:'crm',      acc:'var(--m-crm)'},
+  {id:'service',  name:'Service & Dispatch',icon:'service',  acc:'var(--m-service)'},
+  {id:'reports',  name:'Reports',           icon:'reports',  acc:'var(--m-reports)'}
+];
+
+/* ============================================================
+   DATA  (real products / prices from qualitycoffeesystems.ca)
+   ============================================================ */
+const money = n => n==null ? 'Quote' : '$'+n.toLocaleString('en-CA');
+
+const MACHINES = [
+  // Superauto Commercial
+  {id:'JURA-GIGAX8',   name:'JURA GIGA X8',            brand:'JURA',    seg:'commercial', type:'superauto',   price:10995, stock:2, reorder:1, parts:34, warranty:24},
+  {id:'JURA-GIGAX8C',  name:'JURA GIGA X8C Pro',       brand:'JURA',    seg:'commercial', type:'superauto',   price:11595, stock:1, reorder:1, parts:34, warranty:24},
+  {id:'JURA-W8',       name:'JURA W8',                 brand:'JURA',    seg:'commercial', type:'superauto',   price:3995,  stock:3, reorder:2, parts:28, warranty:24},
+  {id:'WMF-1100S',     name:'WMF 1100 S',              brand:'WMF',     seg:'commercial', type:'superauto',   price:null,  stock:1, reorder:1, parts:41, warranty:24},
+  {id:'WMF-5000S',     name:'WMF 5000 S+',             brand:'WMF',     seg:'commercial', type:'superauto',   price:null,  stock:0, reorder:1, parts:52, warranty:24},
+  {id:'SCH-CLUB',      name:'Schaerer Coffee Club',    brand:'Schaerer',seg:'commercial', type:'superauto',   price:null,  stock:1, reorder:1, parts:47, warranty:24},
+  {id:'CUR-GENESIS',   name:'Curtis Genesis',          brand:'Curtis',  seg:'commercial', type:'superauto',   price:null,  stock:2, reorder:1, parts:23, warranty:12},
+  // Traditional Commercial
+  {id:'CONTI-NGXBLK',  name:'Conti NG X (Black)',      brand:'Conti',   seg:'commercial', type:'traditional', price:null,  stock:2, reorder:1, parts:38, warranty:24},
+  {id:'CONTI-NGXWHT',  name:'Conti NG X (White)',      brand:'Conti',   seg:'commercial', type:'traditional', price:null,  stock:1, reorder:1, parts:38, warranty:24},
+  {id:'CONTI-MCULT',   name:'Conti MC Ultima 2GR',     brand:'Conti',   seg:'commercial', type:'traditional', price:null,  stock:1, reorder:1, parts:44, warranty:24},
+  {id:'CONTI-CC100',   name:'Conti CC100 One Group',   brand:'Conti',   seg:'commercial', type:'traditional', price:null,  stock:3, reorder:2, parts:31, warranty:24},
+  {id:'WMF-NEXT',      name:'WMF espresso NEXT',       brand:'WMF',     seg:'commercial', type:'traditional', price:null,  stock:0, reorder:1, parts:40, warranty:24},
+  // Superauto Residential
+  {id:'JURA-E8CHR',    name:'JURA E8 Chrome',          brand:'JURA',    seg:'residential',type:'superauto',   price:2995,  stock:6, reorder:3, parts:26, warranty:24},
+  {id:'JURA-Z10DB',    name:'JURA Z10 Diamond Black',  brand:'JURA',    seg:'residential',type:'superauto',   price:4995,  stock:2, reorder:2, parts:30, warranty:24},
+  {id:'JURA-C9PB',     name:'JURA C9 Piano Black',     brand:'JURA',    seg:'residential',type:'superauto',   price:2095,  stock:5, reorder:3, parts:22, warranty:24},
+  {id:'JURA-S8CHR',    name:'JURA S8 Chrome',          brand:'JURA',    seg:'residential',type:'superauto',   price:3795,  stock:1, reorder:2, parts:28, warranty:24},
+  {id:'JURA-GIGA10',   name:'JURA GIGA 10',            brand:'JURA',    seg:'residential',type:'superauto',   price:6995,  stock:2, reorder:1, parts:33, warranty:24},
+  {id:'JURA-E6PLAT',   name:'JURA E6 Platinum',        brand:'JURA',    seg:'residential',type:'superauto',   price:2095,  stock:4, reorder:3, parts:24, warranty:24},
+  // Traditional Residential
+  {id:'PROF-DRIVE',    name:'Profitec DRIVE',          brand:'Profitec',seg:'residential',type:'traditional', price:4929,  stock:2, reorder:2, parts:35, warranty:24},
+  {id:'PROF-GO-BLK',   name:'Profitec GO (Black)',     brand:'Profitec',seg:'residential',type:'traditional', price:1679,  stock:7, reorder:3, parts:19, warranty:24},
+  {id:'PROF-RIDE',     name:'Profitec RIDE',           brand:'Profitec',seg:'residential',type:'traditional', price:3699,  stock:1, reorder:2, parts:32, warranty:24},
+  {id:'OLY-CREMSL',    name:'Olympia Cremina SL',      brand:'Olympia', seg:'residential',type:'traditional', price:5950,  stock:2, reorder:1, parts:21, warranty:24},
+  {id:'OLY-MINA',      name:'Olympia Mina',            brand:'Olympia', seg:'residential',type:'traditional', price:2000,  stock:1, reorder:1, parts:16, warranty:24},
+  {id:'PROF-JUMP',     name:'Profitec JUMP',           brand:'Profitec',seg:'residential',type:'traditional', price:2899,  stock:0, reorder:2, parts:27, warranty:24},
+  // Grinders (both)
+  {id:'COMPAK-E8',     name:'Compak E8 OD',            brand:'Compak',  seg:'commercial', type:'grinder',     price:3599,  stock:3, reorder:2, parts:18, warranty:24},
+  {id:'COMPAK-BOLT83', name:'Compak Bolt 83',          brand:'Compak',  seg:'commercial', type:'grinder',     price:4219,  stock:1, reorder:1, parts:20, warranty:24},
+  {id:'COMAND-C40',    name:'Comandante C40',          brand:'Comandante',seg:'residential',type:'grinder',   price:405,   stock:12,reorder:5, parts:8,  warranty:24},
+  {id:'COMPAK-I3',     name:'Compak i3 Pro',           brand:'Compak',  seg:'residential',type:'grinder',     price:1999,  stock:4, reorder:2, parts:14, warranty:24}
+];
+
+const SUPPLIERS = [
+  {name:'JURA',    country:'Switzerland', lead:14, terms:'Net-30', open:2},
+  {name:'Conti',   country:'Monaco',      lead:45, terms:'Net-45', open:1},
+  {name:'Profitec',country:'Germany',     lead:35, terms:'Net-30', open:1},
+  {name:'WMF',     country:'Germany',     lead:60, terms:'Net-45', open:1},
+  {name:'Schaerer',country:'Switzerland', lead:55, terms:'Net-45', open:0},
+  {name:'Compak',  country:'Spain',       lead:30, terms:'Net-30', open:1},
+  {name:'Olympia', country:'Switzerland', lead:40, terms:'Net-30', open:0},
+  {name:'Comandante',country:'Germany',   lead:21, terms:'Net-30', open:1}
+];
+
+const POS = [
+  {id:'PO-202607-0043', supplier:'JURA',    items:'12× E8, 6× C9, 4× Z10', total:71340, eta:'Jul 09', status:'transit'},
+  {id:'PO-202607-0041', supplier:'Profitec',items:'4× DRIVE, 8× GO', total:33148, eta:'Jul 22', status:'confirmed'},
+  {id:'PO-202606-0038', supplier:'Compak',  items:'3× E8 OD, 2× Bolt 83', total:19235, eta:'Jul 04', status:'transit'},
+  {id:'PO-202606-0035', supplier:'Conti',   items:'2× NG X, 1× MC Ultima', total:28900, eta:'Aug 12', status:'confirmed'},
+  {id:'PO-202606-0031', supplier:'JURA',    items:'Service parts — Q3 stock', total:8420, eta:'Jun 28', status:'received'},
+  {id:'PO-202606-0028', supplier:'Comandante',items:'20× C40 assorted', total:8100, eta:'Jun 24', status:'received'}
+];
+
+const ORDERS = [
+  {id:'SO-4821', customer:'Fairmont Hotel Vancouver', channel:'Showroom', items:'2× WMF 5000 S+, install', total:38400, status:'order'},
+  {id:'SO-4820', customer:'The Juice Truck',          channel:'Web',      items:'1× Conti CC100 One Group', total:9200,  status:'transit'},
+  {id:'SO-4819', customer:'M. Chen (residential)',    channel:'Web',      items:'1× JURA E8 Chrome', total:2995,  status:'ok'},
+  {id:'SO-4818', customer:'JOEY Restaurants — Bentall',channel:'Showroom',items:'1× Schaerer Coffee Club', total:16800, status:'order'},
+  {id:'SO-4817', customer:'Grouse Mountain F&B',      channel:'Showroom', items:'1× WMF 1100 S + grinder', total:14350, status:'ok'},
+  {id:'SO-4816', customer:'R. Okafor (residential)',  channel:'Web',      items:'1× Profitec DRIVE', total:4929,  status:'ok'}
+];
+const QUOTES = [
+  {id:'Q-1188', customer:'UBC Food Services',      items:'3× JURA GIGA X8', total:32985, age:'2d'},
+  {id:'Q-1187', customer:'Nestor Restaurant',      items:'1× Conti NG X (Black)', total:12400, age:'4d'},
+  {id:'Q-1185', customer:'Cypress Mountain Lodge',  items:'2× WMF 1300 S', total:24600, age:'6d'}
+];
+
+const PARTS = [
+  {sku:'JURA-68207', name:'JURA brewing unit seal kit', fits:'E-series', stock:24, reorder:10, status:'ok'},
+  {sku:'JURA-71702', name:'CLARIS Smart+ filter cartridge', fits:'All JURA', stock:8, reorder:12, status:'low'},
+  {sku:'CONTI-GRP-GKT', name:'Conti group head gasket', fits:'NG / CC100', stock:16, reorder:8, status:'ok'},
+  {sku:'PROF-STEAM-V', name:'Profitec steam valve assembly', fits:'PRO / DRIVE', stock:3, reorder:5, status:'low'},
+  {sku:'WMF-MILK-LN', name:'WMF milk system line set', fits:'1100/1300/1500', stock:11, reorder:6, status:'ok'},
+  {sku:'UNIV-DESCALE', name:'Descaling solution (case)', fits:'Universal', stock:40, reorder:15, status:'ok'}
+];
+const WARRANTIES = [
+  {machine:'JURA GIGA X8', customer:'UBC Food Services',   serial:'24-88412', expires:'2027-05', active:true},
+  {machine:'WMF 5000 S+',  customer:'Fairmont Hotel',      serial:'23-51190', expires:'2026-09', active:true},
+  {machine:'Conti NG X',   customer:'JOEY Restaurants',    serial:'22-40771', expires:'2026-08', active:true},
+  {machine:'Schaerer Club',customer:'Cathay Pacific Lounge',serial:'21-33025', expires:'2026-07', active:true},
+  {machine:'JURA W8',      customer:'Polygon Head Office', serial:'24-90233', expires:'2026-06', active:false}
+];
+
+const ACCOUNTS = [
+  {id:0, name:'Fairmont Hotel Vancouver', kind:'Commercial', since:2015, machines:6, ytd:38400, tag:'Hot'},
+  {id:1, name:'JOEY Restaurants', kind:'Commercial', since:2016, machines:6, ytd:24200, tag:''},
+  {id:2, name:'UBC Food Services', kind:'Commercial', since:2018, machines:9, ytd:41500, tag:'Hot'},
+  {id:3, name:'Grouse Mountain F&B', kind:'Commercial', since:2019, machines:3, ytd:14350, tag:''},
+  {id:4, name:'The Juice Truck', kind:'Commercial', since:2021, machines:2, ytd:9200, tag:''},
+  {id:5, name:'M. Chen', kind:'Residential', since:2024, machines:1, ytd:2995, tag:''}
+];
+
+const CONVOS = [
+  {id:0, name:'Fairmont Hotel Vancouver', avatar:'FH', last:'Perfect, Friday at 9am works for the calibration.', time:'9:42a', unread:true, status:'Commercial · 6 machines on contract', msgs:[
+    {who:'them', t:'Hi — the WMF at the lobby bar is throwing an "empty bean hopper" error even when full. Can someone take a look?', tm:'8:55a'},
+    {who:'me',   t:'Morning! Sounds like the hopper sensor. I can get a technician out Friday morning — we\'ll clean the sensor and recalibrate while we\'re there.', tm:'9:20a'},
+    {who:'them', t:'Perfect, Friday at 9am works for the calibration.', tm:'9:42a'}
+  ]},
+  {id:1, name:'M. Chen (residential)', avatar:'MC', last:'Great, I\'ll come by the Burnaby showroom Saturday.', time:'Yest', unread:false, status:'Residential · JURA E8 Chrome owner', msgs:[
+    {who:'them', t:'Loving the E8! Quick q — how often should I run the descaling cycle?', tm:'Yest 2:01p'},
+    {who:'me',   t:'Glad to hear it! With Vancouver water, every ~2 months. We stock the CLARIS Smart+ filter that stretches that out — want me to set one aside?', tm:'Yest 2:14p'},
+    {who:'them', t:'Great, I\'ll come by the Burnaby showroom Saturday.', tm:'Yest 2:30p'}
+  ]},
+  {id:2, name:'UBC Food Services', avatar:'UB', last:'Can you send the quote for 3× GIGA X8?', time:'Yest', unread:true, status:'Commercial · 9 machines · Net-30', msgs:[
+    {who:'them', t:'We\'re opening a new café at the Nest. Can you send the quote for 3× GIGA X8?', tm:'Yest 11:10a'},
+    {who:'me',   t:'On it — quote Q-1188 is drafted at $32,985 for three GIGA X8 units incl. delivery + first-year service. Sending the PDF now.', tm:'Yest 11:38a'}
+  ]},
+  {id:3, name:'The Juice Truck', avatar:'JT', last:'Thanks! See you on delivery day.', time:'Mon', unread:false, status:'Commercial · 2 machines', msgs:[
+    {who:'them', t:'Any update on our Conti CC100 order?', tm:'Mon 3:12p'},
+    {who:'me',   t:'It\'s on the truck for Thursday — driver will text you a 1-hour window that morning.', tm:'Mon 3:20p'},
+    {who:'them', t:'Thanks! See you on delivery day.', tm:'Mon 3:24p'}
+  ]}
+];
+
+const APPTS = [
+  {time:'9:00a', who:'Fairmont Hotel', type:'Calibration', where:'On-site — Downtown', kind:'service'},
+  {time:'11:00a',who:'D. Park', type:'Sales consultation', where:'Burnaby showroom', kind:'sales'},
+  {time:'1:30p', who:'JOEY — Bentall', type:'Install walkthrough', where:'On-site — Bentall', kind:'service'},
+  {time:'3:00p', who:'S. Nguyen', type:'JURA demo', where:'Burnaby showroom', kind:'sales'}
+];
+
+/* Service (technicians) + Delivery (drivers) runs */
+const RUNS = {
+  tech:[
+    {id:'T1', person:'Reza — Senior Tech', vehicle:'QCS-Van 2', stops:[
+      {n:1, customer:'Fairmont Hotel Vancouver', job:'Calibration — WMF 5000 S+', addr:'900 W Georgia St', eta:'9:00a', status:'done', serial:'23-51190'},
+      {n:2, customer:'JOEY Restaurants — Bentall', job:'Preventive — Schaerer Club', addr:'1055 Dunsmuir St', eta:'11:15a', status:'enroute', serial:'22-40771'},
+      {n:3, customer:'Cathay Pacific Lounge (YVR)', job:'Repair — steam valve', addr:'YVR Intl Terminal', eta:'1:30p', status:'next', serial:'21-33025'},
+      {n:4, customer:'Urban Fare — Yaletown', job:'Descale + tune JURA GIGA', addr:'177 Davie St', eta:'3:00p', status:'pending', serial:'24-77120'}
+    ]},
+    {id:'T2', person:'Marco — Field Tech', vehicle:'QCS-Van 3', stops:[
+      {n:1, customer:'UBC Food Services — Nest', job:'Install — 3× JURA GIGA X8', addr:'6133 University Blvd', eta:'8:30a', status:'done', serial:'24-88412'},
+      {n:2, customer:'Grouse Mountain Chalet', job:'Warranty — WMF 1100 S', addr:'6400 Nancy Greene Way', eta:'11:00a', status:'enroute', serial:'24-61008'},
+      {n:3, customer:'The Keg — Yaletown', job:'Preventive — Conti NG X', addr:'1011 Mainland St', eta:'2:00p', status:'pending', serial:'22-55019'}
+    ]}
+  ],
+  driver:[
+    {id:'D1', person:'Sam — Driver', vehicle:'QCS-Truck 1', stops:[
+      {n:1, customer:'M. Chen (residential)', job:'Deliver — JURA E8 Chrome', addr:'3400 Cambie St', eta:'9:30a', status:'done', serial:'—'},
+      {n:2, customer:'The Juice Truck', job:'Deliver + install — Conti CC100', addr:'28 W 5th Ave', eta:'11:00a', status:'enroute', serial:'—'},
+      {n:3, customer:'R. Okafor (residential)', job:'Deliver — Profitec DRIVE', addr:'2255 W 41st Ave', eta:'1:00p', status:'next', serial:'—'},
+      {n:4, customer:'Nestor Restaurant', job:'Deliver — grinder + accessories', addr:'1080 Mainland St', eta:'2:45p', status:'pending', serial:'—'}
+    ]}
+  ]
+};
+const CHECKLISTS = {
+  tech:['Backflush group heads','Replace group gaskets','Descale boiler','Calibrate grind + dose','Check water filtration','Test milk system','Log shot temperature'],
+  driver:['Confirm model + serial on arrival','Uncrate + position machine','Plumb + power connection','Test first shot','Walk customer through basics','Capture signed proof of delivery']
+};
+
+/* ============================================================
+   STATE + RENDER
+   ============================================================ */
+const state = {mod:'hub', erpTab:'inventory', machSeg:'commercial', machType:'all', svcMode:'tech', svcRun:0, svcStop:2, crmSel:0};
+const $ = id => document.getElementById(id);
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2000);}
+function go(mod){state.mod=mod;render();$('view').parentElement.scrollTop=0;}
+
+function renderSidebar(){
+  let h = `<div class="sb-logo"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z"/><path d="M34 22h4a5 5 0 0 1 0 10h-4"/><path d="M18 8c-1.5 2-1.5 3.5 0 5.5M24 7c-1.5 2-1.5 3.5 0 5.5" stroke-linecap="round"/></svg></div>`;
+  MODULES.forEach((m,i)=>{
+    if(i===1||i===5) h+=`<div class="sb-div"></div>`;
+    h+=`<div class="sb-ico ${state.mod===m.id?'active':''}" style="--acc:${m.acc}" onclick="go('${m.id}')">${svg(m.icon,22,1.9)}<span class="lbl">${m.name}</span></div>`;
+  });
+  h+=`<div class="sb-spacer"></div><div class="sb-avatar">RA</div>`;
+  $('sidebar').innerHTML=h;
+}
+
+function renderTopbar(){
+  const m = MODULES.find(x=>x.id===state.mod);
+  let tabs='';
+  if(state.mod==='erp'){
+    const T=[['inventory','Inventory'],['purchasing','Purchasing'],['sales','Sales Orders'],['parts','Parts & Warranty']];
+    tabs=`<div class="tb-tabs">`+T.map(([id,l])=>`<div class="tb-tab ${state.erpTab===id?'on':''}" onclick="setErp('${id}')">${l}</div>`).join('')+`</div>`;
+  }
+  const crumb = state.mod==='hub' ? 'Operating System' : 'QCS OS';
+  $('topbar').innerHTML=`
+    <div class="tb-title"><span class="crumb">${crumb}</span><h1>${m.name==='Centre'?'Control Centre':m.name}</h1></div>
+    ${tabs}
+    <div class="tb-right">
+      <div class="icon-btn" onclick="toast('Search — demo')">${svg('search',18)}</div>
+      <div class="icon-btn" onclick="toast('3 notifications')">${svg('bell',18)}<span class="dot"></span></div>
+      <button class="btn btn-primary" onclick="toast('New record — demo')">${svg('plus',15,2.2)} New</button>
+    </div>`;
+}
+function setErp(t){state.erpTab=t;render();}
+
+function render(){renderSidebar();renderTopbar();renderView();}
+function renderView(){
+  const v=$('view');
+  if(state.mod==='hub') v.innerHTML=viewHub();
+  else if(state.mod==='erp') v.innerHTML=viewErp();
+  else if(state.mod==='machines') v.innerHTML=viewMachines();
+  else if(state.mod==='crm') v.innerHTML=viewCrm();
+  else if(state.mod==='service') v.innerHTML=viewService();
+  else v.innerHTML=viewReports();
+}
+
+/* ---- HUB ---- */
+function viewHub(){
+  const tiles=[
+    {id:'erp',name:'ERP Core',desc:'Inventory, purchasing, orders & parts',ic:'erp',acc:'var(--m-erp)',s:[['Stock value','$412k'],['Open POs','4']]},
+    {id:'machines',name:'Machines',desc:'Commercial & residential catalog',ic:'machines',acc:'var(--m-machines)',s:[['Models','28'],['Low stock','5']]},
+    {id:'crm',name:'Booking & CRM',desc:'Appointments & customer chat',ic:'crm',acc:'var(--m-crm)',s:[['Open chats','3'],['Today','4 appts']]},
+    {id:'service',name:'Service & Dispatch',desc:'Techs & drivers, live task list',ic:'service',acc:'var(--m-service)',s:[['On the road','3'],['Jobs today','11']]},
+    {id:'erp',name:'Sales Orders',desc:'Web + showroom, quotes to invoice',ic:'cart',acc:'var(--m-sales)',s:[['Open','6'],['Quotes','3']]},
+    {id:'reports',name:'Reports',desc:'Sales, service SLA & stock turns',ic:'reports',acc:'var(--m-reports)',s:[['This mo','$286k'],['▲','12%']]}
+  ];
+  return `
+  <div class="hero-hub">
+    <svg class="wm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z"/><path d="M34 22h4a5 5 0 0 1 0 10h-4"/></svg>
+    <h2>Good morning, Reza</h2>
+    <p>Thursday, July 2 · Burnaby showroom open · 3 vehicles on the road, 5 machines flagged low, and 6 service jobs due today.</p>
+  </div>
+  <div class="kgrid">
+    <div class="kpi"><div class="kl">Stock value</div><div class="kv">$412k</div><div class="ks up">▲ 4.2% vs last month</div></div>
+    <div class="kpi"><div class="kl">Sales MTD</div><div class="kv">$286k</div><div class="ks up">▲ 12% · 42 orders</div></div>
+    <div class="kpi"><div class="kl">Machines under contract</div><div class="kv">148</div><div class="ks">across 63 accounts</div></div>
+    <div class="kpi"><div class="kl">Service due (7d)</div><div class="kv">18</div><div class="ks warn">6 due today</div></div>
+  </div>
+  <div class="split">
+    <div>
+      <div class="section-title">Your operating system</div>
+      <div class="tiles">
+        ${tiles.map(t=>`<div class="tile" onclick="go('${t.id}')"><div class="ic" style="background:${t.acc}">${svg(t.ic,20,1.9)}</div><h4>${t.name}</h4><p>${t.desc}</p><div class="stat">${t.s.map(x=>`<span>${x[0]} <b>${x[1]}</b></span>`).join('')}</div></div>`).join('')}
+      </div>
+      <div class="card" style="margin-top:18px">
+        <div class="card-h">${svg('bell',18)}<h3>Activity across the business</h3></div>
+        <div>
+          ${feed('service','var(--m-service)','Reza completed calibration','Fairmont Hotel — WMF 5000 S+ · 9:38a')}
+          ${feed('cart','var(--m-sales)','New web order SO-4819','M. Chen · JURA E8 Chrome · $2,995 · 9:12a')}
+          ${feed('truck','var(--m-service)','Delivery en route','Sam → The Juice Truck · Conti CC100 · ETA 11:00a')}
+          ${feed('box','var(--m-erp)','PO-202606-0038 arriving today','Compak · 3× E8 OD, 2× Bolt 83 · $19,235')}
+          ${feed('chat','var(--m-crm)','UBC replied in chat','Requested quote for 3× GIGA X8 · 8:50a')}
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">Needs attention</div>
+      <div class="attn red"><div>${svg('box',18)}</div><div><div class="at">WMF 5000 S+ out of stock</div><div class="am">0 on hand · 1 on order (PO to WMF, ETA Aug). Fairmont order SO-4821 depends on it.</div></div></div>
+      <div class="attn red"><div>${svg('shield',18)}</div><div><div class="at">Polygon warranty expired</div><div class="am">JURA W8 · SN 24-90233 · lapsed Jun. Offer a service contract renewal.</div></div></div>
+      <div class="attn amber"><div>${svg('wrench',18)}</div><div><div class="at">6 service jobs due today</div><div class="am">2 preventive, 1 warranty repair, 3 installs across 2 technicians.</div></div></div>
+      <div class="attn amber"><div>${svg('box',18)}</div><div><div class="at">CLARIS filters below reorder</div><div class="am">8 on hand · reorder at 12. Add to next JURA PO.</div></div></div>
+      <div class="attn blue"><div>${svg('cart',18)}</div><div><div class="at">3 quotes awaiting follow-up</div><div class="am">UBC, Nestor, Cypress Mountain · $70k combined pipeline.</div></div></div>
+    </div>
+  </div>`;
+}
+function feed(ic,c,t,m){return `<div class="feed-item"><div class="feed-dot" style="background:${c}">${svg(ic,15,2)}</div><div><div class="ft"><b>${t}</b></div><div class="fm">${m}</div></div></div>`;}
+
+/* ---- ERP ---- */
+function viewErp(){
+  if(state.erpTab==='inventory') return erpInventory();
+  if(state.erpTab==='purchasing') return erpPurchasing();
+  if(state.erpTab==='sales') return erpSales();
+  return erpParts();
+}
+function statusBadge(s){
+  const map={ok:['b-ok','In stock'],low:['b-low','Low stock'],transit:['b-transit','In transit'],order:['b-order','On order'],confirmed:['b-order','Confirmed'],received:['b-ok','Received']};
+  const [c,l]=map[s]||['b-grey',s];return `<span class="badge ${c}">${l}</span>`;
+}
+function erpInventory(){
+  const rows=MACHINES.map(m=>{
+    const st = m.stock===0?'low':(m.stock<=m.reorder?'low':'ok');
+    const loc = m.type==='grinder'?'Showroom':(m.stock>2?'Warehouse':'Showroom');
+    return `<tr><td class="mono">${m.id}</td><td class="strong">${m.name}</td><td>${m.brand}</td><td>${loc}</td><td class="num">${m.stock}</td><td class="muted">${m.reorder}</td><td>${statusBadge(st)}</td></tr>`;
+  }).join('');
+  const low=MACHINES.filter(m=>m.stock<=m.reorder).length;
+  return `
+  <div class="kgrid">
+    <div class="kpi"><div class="kl">Stock value</div><div class="kv">$412k</div><div class="ks up">▲ 4.2%</div></div>
+    <div class="kpi"><div class="kl">SKUs tracked</div><div class="kv">28</div><div class="ks">machines + grinders</div></div>
+    <div class="kpi"><div class="kl">Below reorder</div><div class="kv">${low}</div><div class="ks down">needs a PO</div></div>
+    <div class="kpi"><div class="kl">Locations</div><div class="kv">2</div><div class="ks">Showroom · Warehouse</div></div>
+  </div>
+  <div class="card">
+    <div class="card-h">${svg('box',18)}<h3>Inventory</h3><span class="sub">Burnaby showroom + warehouse · live on-hand</span><button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="toast('Export CSV — demo')">Export</button></div>
+    <div class="card-b"><table><thead><tr><th>SKU</th><th>Model</th><th>Brand</th><th>Location</th><th>On hand</th><th>Reorder</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>
+  </div>`;
+}
+function erpPurchasing(){
+  const poRows=POS.map(p=>`<tr><td class="mono">${p.id}</td><td class="strong">${p.supplier}</td><td>${p.items}</td><td class="num">${money(p.total)}</td><td>${p.eta}</td><td>${statusBadge(p.status)}</td></tr>`).join('');
+  const supRows=SUPPLIERS.map(s=>`<tr><td class="strong">${s.name}</td><td class="muted">${s.country}</td><td class="num">${s.lead}d</td><td>${s.terms}</td><td>${s.open?`<span class="badge b-transit">${s.open} open</span>`:'<span class="muted">—</span>'}</td></tr>`).join('');
+  return `
+  <div class="kgrid">
+    <div class="kpi"><div class="kl">Open POs</div><div class="kv">4</div><div class="ks">2 in transit</div></div>
+    <div class="kpi"><div class="kl">On order value</div><div class="kv">$153k</div><div class="ks">incoming stock</div></div>
+    <div class="kpi"><div class="kl">Suppliers</div><div class="kv">16</div><div class="ks">8 active this quarter</div></div>
+    <div class="kpi"><div class="kl">Avg lead time</div><div class="kv">37d</div><div class="ks warn">Conti/WMF longest</div></div>
+  </div>
+  <div class="split">
+    <div class="card">
+      <div class="card-h">${svg('box',18)}<h3>Purchase orders</h3><button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="toast('New PO — demo')">+ New PO</button></div>
+      <div class="card-b"><table><thead><tr><th>PO #</th><th>Supplier</th><th>Items</th><th>Total</th><th>ETA</th><th>Status</th></tr></thead><tbody>${poRows}</tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h">${svg('erp',18)}<h3>Suppliers</h3></div>
+      <div class="card-b"><table><thead><tr><th>Brand</th><th>Origin</th><th>Lead</th><th>Terms</th><th>Open</th></tr></thead><tbody>${supRows}</tbody></table></div>
+    </div>
+  </div>`;
+}
+function erpSales(){
+  const oRows=ORDERS.map(o=>`<tr><td class="mono">${o.id}</td><td class="strong">${o.customer}</td><td><span class="badge ${o.channel==='Web'?'b-transit':'b-plum'}">${o.channel}</span></td><td>${o.items}</td><td class="num">${money(o.total)}</td><td>${statusBadge(o.status)}</td></tr>`).join('');
+  const qRows=QUOTES.map(q=>`<tr><td class="mono">${q.id}</td><td class="strong">${q.customer}</td><td>${q.items}</td><td class="num">${money(q.total)}</td><td class="muted">${q.age}</td><td><button class="btn btn-ghost btn-sm" onclick="toast('Convert to order — demo')">→ Order</button></td></tr>`).join('');
+  return `
+  <div class="kgrid">
+    <div class="kpi"><div class="kl">Sales MTD</div><div class="kv">$286k</div><div class="ks up">▲ 12%</div></div>
+    <div class="kpi"><div class="kl">Open orders</div><div class="kv">6</div><div class="ks">3 to fulfil</div></div>
+    <div class="kpi"><div class="kl">Open quotes</div><div class="kv">3</div><div class="ks">$70k pipeline</div></div>
+    <div class="kpi"><div class="kl">Web vs showroom</div><div class="kv">38 / 62</div><div class="ks">% of revenue</div></div>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-h">${svg('cart',18)}<h3>Sales orders</h3><span class="sub">WooCommerce web orders + showroom sales, unified</span></div>
+    <div class="card-b"><table><thead><tr><th>Order</th><th>Customer</th><th>Channel</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody>${oRows}</tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-h">${svg('cart',18)}<h3>Quotes</h3><span class="sub">Awaiting follow-up</span></div>
+    <div class="card-b"><table><thead><tr><th>Quote</th><th>Customer</th><th>Items</th><th>Total</th><th>Age</th><th></th></tr></thead><tbody>${qRows}</tbody></table></div>
+  </div>`;
+}
+function erpParts(){
+  const pRows=PARTS.map(p=>`<tr><td class="mono">${p.sku}</td><td class="strong">${p.name}</td><td class="muted">${p.fits}</td><td class="num">${p.stock}</td><td class="muted">${p.reorder}</td><td>${statusBadge(p.status)}</td></tr>`).join('');
+  const wRows=WARRANTIES.map(w=>`<tr><td class="strong">${w.machine}</td><td>${w.customer}</td><td class="mono">${w.serial}</td><td>${w.expires}</td><td>${w.active?'<span class="badge b-warranty">Active</span>':'<span class="badge b-low">Expired</span>'}</td></tr>`).join('');
+  return `
+  <div class="kgrid">
+    <div class="kpi"><div class="kl">Parts SKUs</div><div class="kv">240</div><div class="ks">genuine OEM</div></div>
+    <div class="kpi"><div class="kl">Below reorder</div><div class="kv">2</div><div class="ks down">filters + steam valve</div></div>
+    <div class="kpi"><div class="kl">Active warranties</div><div class="kv">96</div><div class="ks">registered machines</div></div>
+    <div class="kpi"><div class="kl">Expiring 90d</div><div class="kv">7</div><div class="ks warn">renewal opportunity</div></div>
+  </div>
+  <div class="split">
+    <div class="card">
+      <div class="card-h">${svg('erp',18)}<h3>Parts inventory</h3><span class="sub">Consumed by service jobs</span></div>
+      <div class="card-b"><table><thead><tr><th>SKU</th><th>Part</th><th>Fits</th><th>Stock</th><th>Reorder</th><th>Status</th></tr></thead><tbody>${pRows}</tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h">${svg('shield',18)}<h3>Warranty registry</h3></div>
+      <div class="card-b"><table><thead><tr><th>Machine</th><th>Customer</th><th>Serial</th><th>Expires</th><th>Status</th></tr></thead><tbody>${wRows}</tbody></table></div>
+    </div>
+  </div>`;
+}
+
+/* ---- MACHINES ---- */
+function setSeg(s){state.machSeg=s;state.machType='all';render();}
+function setType(t){state.machType=t;render();}
+function viewMachines(){
+  const seg=state.machSeg;
+  const typesFor = seg==='commercial'
+    ? [['all','All'],['traditional','Traditional'],['superauto','Superauto'],['grinder','Grinders']]
+    : [['all','All'],['traditional','Traditional'],['superauto','Superauto'],['grinder','Grinders']];
+  let list=MACHINES.filter(m=>m.seg===seg);
+  if(state.machType!=='all') list=list.filter(m=>m.type===state.machType);
+  const cards=list.map(m=>{
+    const st=m.stock===0?'<span class="badge b-low sbadge">Out</span>':(m.stock<=m.reorder?'<span class="badge b-order sbadge">Low</span>':'<span class="badge b-ok sbadge">In stock</span>');
+    const typeLabel={traditional:'Traditional',superauto:'Superauto',grinder:'Grinder'}[m.type];
+    return `<div class="mcard" onclick="toast('${m.name} — open record')">
+      <div class="band"></div>
+      <div class="mphoto"><span class="btag">${m.brand}</span>${st}<span class="ph">Machine photo</span></div>
+      <div class="mbody">
+        <div class="mt">${typeLabel} · ${seg==='commercial'?'Commercial':'Residential'}</div>
+        <h4>${m.name}</h4>
+        <div class="price">${money(m.price)}</div>
+        <div class="mmeta"><div><b>${m.stock}</b>on hand</div><div><b>${m.parts}</b>parts</div><div><b>${m.warranty}mo</b>warranty</div></div>
+      </div>
+    </div>`;
+  }).join('');
+  const counts = {
+    commercial: MACHINES.filter(m=>m.seg==='commercial').length,
+    residential: MACHINES.filter(m=>m.seg==='residential').length
+  };
+  return `
+  <div class="kgrid">
+    <div class="kpi"><div class="kl">Total models</div><div class="kv">28</div><div class="ks">16 brands</div></div>
+    <div class="kpi"><div class="kl">Commercial</div><div class="kv">${counts.commercial}</div><div class="ks">café & hospitality</div></div>
+    <div class="kpi"><div class="kl">Residential</div><div class="kv">${counts.residential}</div><div class="ks">home & prosumer</div></div>
+    <div class="kpi"><div class="kl">Avg ticket</div><div class="kv">$3.8k</div><div class="ks up">machines</div></div>
+  </div>
+  <div class="pills">
+    <div class="pill ${seg==='commercial'?'on':''}" onclick="setSeg('commercial')">Commercial</div>
+    <div class="pill ${seg==='residential'?'on':''}" onclick="setSeg('residential')">Residential</div>
+    <span style="width:1px;background:var(--border-strong);margin:0 4px"></span>
+    ${typesFor.map(([id,l])=>`<div class="pill ${state.machType===id?'on':''}" onclick="setType('${id}')">${l}</div>`).join('')}
+  </div>
+  <div class="mgrid">${cards || '<div class="empty">No models in this category.</div>'}</div>`;
+}
+
+/* ---- CRM / BOOKING ---- */
+function selConv(i){state.crmSel=i;CONVOS[i].unread=false;render();}
+function viewCrm(){
+  const c=CONVOS[state.crmSel];
+  const convList=CONVOS.map((cv,i)=>`<div class="conv ${state.crmSel===i?'on':''}" onclick="selConv(${i})">
+      <div class="av">${cv.avatar}</div>
+      <div style="min-width:0;flex:1"><div class="cn">${cv.name.split(' (')[0]}<span class="tm">${cv.time}</span></div><div class="cp">${cv.last}</div></div>
+      ${cv.unread?'<div class="unread"></div>':''}
+    </div>`).join('');
+  const msgs=c.msgs.map(m=>`<div class="msg ${m.who}">${m.t}<span class="mtime">${m.tm}</span></div>`).join('');
+  const apptRows=APPTS.map(a=>`<div class="feed-item"><div class="feed-dot" style="background:${a.kind==='service'?'var(--m-service)':'var(--m-sales)'}">${svg(a.kind==='service'?'wrench':'cart',15,2)}</div><div style="flex:1"><div class="ft"><b>${a.time}</b> · ${a.who}</div><div class="fm">${a.type} · ${a.where}</div></div></div>`).join('');
+  return `
+  <div class="kgrid">
+    <div class="kpi"><div class="kl">Appointments today</div><div class="kv">4</div><div class="ks">2 sales · 2 service</div></div>
+    <div class="kpi"><div class="kl">Open conversations</div><div class="kv">3</div><div class="ks warn">2 awaiting reply</div></div>
+    <div class="kpi"><div class="kl">Accounts</div><div class="kv">63</div><div class="ks">commercial + residential</div></div>
+    <div class="kpi"><div class="kl">Avg reply time</div><div class="kv">22m</div><div class="ks up">business hours</div></div>
+  </div>
+  <div class="split">
+    <div>
+      <div class="section-title">Customer messages</div>
+      <div class="crm-wrap">
+        <div class="conv-list">${convList}</div>
+        <div class="chat">
+          <div class="chat-h"><div class="av">${c.avatar}</div><div><div class="nm">${c.name.split(' (')[0]}</div><div class="st">${c.status}</div></div><button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="toast('Open account — demo')">Account</button></div>
+          <div class="chat-body">${msgs}</div>
+          <div class="chat-in"><input placeholder="Reply to ${c.name.split(' (')[0]}…" onkeydown="if(event.key==='Enter'){toast('Message sent — demo');this.value=''}"><button class="btn btn-primary btn-sm" onclick="toast('Message sent — demo')">Send</button></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">Today's schedule</div>
+      <div class="card" style="margin-bottom:16px"><div class="card-h">${svg('cal',18)}<h3>Bookings</h3><button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="toast('Book appointment — demo')">+ Book</button></div><div>${apptRows}</div></div>
+      <div class="card"><div class="card-h">${svg('crm',18)}<h3>Top accounts</h3></div><div class="card-b"><table><tbody>
+        ${ACCOUNTS.slice(0,5).map(a=>`<tr><td class="strong">${a.name}${a.tag?' <span class="badge b-low" style="margin-left:4px">'+a.tag+'</span>':''}</td><td class="muted">${a.kind}</td><td class="num">${money(a.ytd)}</td></tr>`).join('')}
+      </tbody></table></div></div>
+    </div>
+  </div>`;
+}
+
+/* ---- SERVICE & DISPATCH ---- */
+function setMode(m){state.svcMode=m;state.svcRun=0;state.svcStop=1;render();}
+function selRun(i){state.svcRun=i;state.svcStop=0;render();}
+function selStop(i){state.svcStop=i;render();}
+function viewService(){
+  const mode=state.svcMode;
+  const runs=RUNS[mode];
+  const run=runs[state.svcRun]||runs[0];
+  const stop=run.stops[state.svcStop]||run.stops[0];
+  const allStops=runs.flatMap(r=>r.stops);
+  const done=allStops.filter(s=>s.status==='done').length;
+  const runCards=runs.map((r,i)=>{
+    const rd=r.stops.filter(s=>s.status==='done').length;
+    return `<div class="run ${state.svcRun===i?'on':''}" onclick="selRun(${i})">
+      <div class="run-h"><div class="av">${svg(mode==='tech'?'wrench':'truck',18,2)}</div><div style="flex:1"><div class="rn">${r.person}</div><div class="rm">${r.vehicle} · ${rd}/${r.stops.length} ${mode==='tech'?'jobs':'stops'} done</div></div></div>
+      <div class="run-prog"><i style="width:${Math.round(rd/r.stops.length*100)}%"></i></div>
+    </div>`;
+  }).join('');
+  const stopList=run.stops.map((s,i)=>`<div class="stop ${s.status} ${state.svcStop===i?'sel':''}" onclick="selStop(${i})">
+      <div class="seq">${s.status==='done'?'✓':s.n}</div>
+      <div style="flex:1"><div class="sc">${s.customer}</div><div class="sd">${s.job}</div><div class="se">${s.addr} · ETA ${s.eta}</div></div>
+    </div>`).join('');
+  const checklist=CHECKLISTS[mode];
+  const doneCount = stop.status==='done'?checklist.length : (stop.status==='enroute'?3:0);
+  const checks=checklist.map((c,i)=>`<div class="check ${i<doneCount?'done':''}"><div class="box">${i<doneCount?svg('check',13,3):''}</div>${c}</div>`).join('');
+  const pins=run.stops.map((s,i)=>{
+    const x=[14,40,64,84][i%4], y=[58,30,52,26][i%4];
+    const col=s.status==='done'?'var(--success)':s.status==='enroute'?'var(--info)':s.status==='next'?'var(--qcs-red)':'var(--qcs-steam)';
+    return `<div class="pin" style="left:${x}%;top:${y}%;background:${col}"><span>${s.n}</span></div>`;
+  }).join('');
+  return `
+  <div class="kgrid">
+    <div class="kpi"><div class="kl">${mode==='tech'?'Technicians out':'Drivers out'}</div><div class="kv">${runs.length}</div><div class="ks">on the road now</div></div>
+    <div class="kpi"><div class="kl">${mode==='tech'?'Jobs today':'Stops today'}</div><div class="kv">${allStops.length}</div><div class="ks">${done} completed</div></div>
+    <div class="kpi"><div class="kl">${mode==='tech'?'Avg job time':'On-time rate'}</div><div class="kv">${mode==='tech'?'48m':'96%'}</div><div class="ks up">last 30 days</div></div>
+    <div class="kpi"><div class="kl">${mode==='tech'?'Parts used today':'Machines delivered'}</div><div class="kv">${mode==='tech'?'14':'3'}</div><div class="ks">${mode==='tech'?'auto-deducted':'this shift'}</div></div>
+  </div>
+  <div class="pills">
+    <div class="pill ${mode==='tech'?'on':''}" onclick="setMode('tech')">${svg('wrench',15,2)} Technician visits</div>
+    <div class="pill ${mode==='driver'?'on':''}" onclick="setMode('driver')">${svg('truck',15,2)} Machine deliveries</div>
+  </div>
+  <div class="disp">
+    <div>
+      <div class="section-title" style="font-size:14px">On the road</div>
+      ${runCards}
+    </div>
+    <div>
+      <div class="map">
+        <div class="grid-lines"></div><div class="route"></div>${pins}
+        <div class="truck" style="left:44%;top:34%">${svg(mode==='tech'?'wrench':'truck',13,2)} ${run.person.split(' ')[0]}</div>
+      </div>
+      <div class="split" style="grid-template-columns:1.1fr 1fr">
+        <div>
+          <div class="section-title" style="font-size:14px">${run.person} · ${mode==='tech'?'jobs':'stops'}</div>
+          ${stopList}
+        </div>
+        <div class="card" style="align-self:start">
+          <div class="card-h"><div class="feed-dot" style="background:var(--m-service)">${svg(mode==='tech'?'wrench':'truck',15,2)}</div><h3>Stop ${stop.n}</h3></div>
+          <div style="padding:16px 18px">
+            <div class="strong" style="font-size:15px;font-family:var(--font-display)">${stop.customer}</div>
+            <div class="muted" style="font-size:12.5px;margin:3px 0 12px">${stop.job}<br>${stop.addr} · ETA ${stop.eta}${stop.serial!=='—'?' · SN '+stop.serial:''}</div>
+            <div class="label" style="margin-bottom:6px">${mode==='tech'?'Service checklist':'Delivery checklist'}</div>
+            ${checks}
+            <div style="display:flex;gap:8px;margin-top:14px">
+              ${stop.status==='done'?'<span class="badge b-ok">Completed</span>':`<button class="btn btn-primary btn-sm" onclick="toast('${mode==='tech'?'Job':'Stop'} marked complete — demo')">${svg('check',14,2.4)} Complete ${mode==='tech'?'job':'stop'}</button>`}
+              <button class="btn btn-ghost btn-sm" onclick="toast('${mode==='tech'?'Log parts used':'Capture proof of delivery'} — demo')">${mode==='tech'?'Log parts':'Capture POD'}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---- REPORTS (light) ---- */
+function viewReports(){
+  return `
+  <div class="kgrid">
+    <div class="kpi"><div class="kl">Revenue MTD</div><div class="kv">$286k</div><div class="ks up">▲ 12% YoY</div></div>
+    <div class="kpi"><div class="kl">Service SLA</div><div class="kv">94%</div><div class="ks up">on-time visits</div></div>
+    <div class="kpi"><div class="kl">Stock turns</div><div class="kv">5.2×</div><div class="ks">annualised</div></div>
+    <div class="kpi"><div class="kl">Attach rate</div><div class="kv">41%</div><div class="ks up">grinder w/ machine</div></div>
+  </div>
+  <div class="card"><div class="card-h">${svg('reports',18)}<h3>Reports</h3><span class="sub">Sales, service SLA, stock turns & warranty renewals</span></div>
+  <div class="placeholder-mod">
+    <div class="ic" style="background:var(--m-reports)">${svg('reports',28,1.8)}</div>
+    <h3>Reporting suite</h3>
+    <p>Sales by channel & brand, service SLA and first-time-fix rate, inventory turns, and a warranty-renewal pipeline — all reading from the same live data as every module above. Built out in the engagement.</p>
+  </div></div>`;
+}
+
+render();
+</script>
+</body>
+</html>

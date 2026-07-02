@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quality Coffee Systems — Brand & Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ── Brand core ─────────────────────────── */
+    --qcs-espresso:#241811; --qcs-espresso-soft:#3A2A20; --qcs-ink:#211915;
+    --qcs-red:#C33A2B; --qcs-red-light:#DB574A; --qcs-red-deep:#9E2C20;
+    --qcs-copper:#B27A45; --qcs-copper-deep:#8A5C31; --qcs-copper-tint:#F0E4D4;
+    --qcs-steam:#6A7580;
+    --page:#F5F1EB; --paper:#FFFFFF; --linen-2:#FBF7F1; --bone:#F1EADF;
+    --border:#E7DECF; --border-strong:#D8CCB8;
+    /* ── Text ───────────────────────────────── */
+    --text-primary:#241811; --text-secondary:#5C5148; --text-muted:#8C8074;
+    --text-on-dark:#F5F1EB; --text-on-dark-soft:rgba(245,241,235,.64);
+    /* ── Semantic ───────────────────────────── */
+    --success:#3F8C6E; --success-soft:#DDEFE7;
+    --warning:#C9852E; --warning-soft:#F7EBD5;
+    --danger:#C0392B; --danger-soft:#F7E1DE;
+    --info:#3C6E9E; --info-soft:#DEEAF3;
+    /* ── Module accents ─────────────────────── */
+    --m-hub:#C33A2B; --m-inventory:#3F8C6E; --m-purchasing:#3C6E9E;
+    --m-sales:#B27A45; --m-machines:#7A4535; --m-crm:#7A5C9E;
+    --m-service:#C9852E; --m-reports:#6A7580;
+    /* ── Type ───────────────────────────────── */
+    --font-display:'Space Grotesk',-apple-system,sans-serif;
+    --font-sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+    --ls-tight:-0.02em; --ls-wide:.08em; --ls-wider:.16em;
+    /* ── Scale ──────────────────────────────── */
+    --fs-xs:11px; --fs-sm:13px; --fs-base:14px; --fs-md:16px; --fs-lg:20px;
+    --fs-xl:26px; --fs-2xl:38px; --fs-3xl:54px;
+    --r-sm:6px; --r-md:9px; --r-lg:12px; --r-xl:16px; --r-pill:999px;
+    --shadow-card:0 1px 3px rgba(36,24,17,.05), 0 6px 20px rgba(36,24,17,.05);
+    --shadow-lift:0 10px 30px rgba(36,24,17,.13);
+    --s-2:6px; --s-3:10px; --s-4:14px; --s-5:18px; --s-6:24px; --s-8:32px;
+    --s-10:44px; --s-12:56px; --s-16:80px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--page);color:var(--text-primary);font-family:var(--font-sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+
+  /* ── Package bar ──────────────────────────── */
+  .pkg-bar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:16px;background:#1B120D;border-bottom:1px solid #3A2A20;padding:0 22px;height:44px}
+  .pkg-bar a{text-decoration:none}
+  .pkg-bar .home{display:flex;align-items:center;gap:9px;color:var(--qcs-copper);font-weight:600;font-size:13px;letter-spacing:.03em;white-space:nowrap}
+  .pkg-bar .links{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap}
+  .pkg-bar .links a{color:#C9BCA9;font-size:12.5px;padding:6px 12px;border-radius:7px;white-space:nowrap;transition:.15s}
+  .pkg-bar .links a:hover{color:#fff;background:rgba(245,241,235,.08)}
+  .pkg-bar .links a.on{color:#1B120D;background:var(--qcs-copper);font-weight:600}
+  @media(max-width:700px){.pkg-bar .links a:not(.on){display:none}}
+
+  /* ── Topbar ───────────────────────────────── */
+  .topbar{position:sticky;top:44px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:var(--s-6);padding:0 var(--s-8);height:62px;background:rgba(245,241,235,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+  .topbar .mark{display:flex;align-items:center;gap:var(--s-3)}
+  .topbar .mark .wm{font-family:var(--font-display);font-weight:600;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--qcs-ink)}
+  .topbar nav{display:flex;gap:var(--s-5);flex-wrap:wrap}
+  .topbar nav a{font-size:var(--fs-sm);font-weight:500;color:var(--text-secondary);text-decoration:none;transition:color .15s}
+  .topbar nav a:hover{color:var(--qcs-red)}
+  .topbar .badge{font-size:var(--fs-xs);font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--qcs-red-deep);border:1px solid var(--border-strong);border-radius:var(--r-pill);padding:5px 13px;white-space:nowrap}
+  @media(max-width:900px){.topbar nav{display:none}}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 var(--s-8)}
+  section{padding:var(--s-16) 0;border-bottom:1px solid var(--border)}
+  section:last-of-type{border-bottom:0}
+  .sec-head{max-width:780px;margin-bottom:var(--s-10)}
+  .eyebrow{display:block;font-size:var(--fs-xs);font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--qcs-copper-deep);margin-bottom:var(--s-3)}
+  .sec-head h2{font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:600;letter-spacing:var(--ls-tight);line-height:1.1;color:var(--qcs-ink)}
+  .sec-head p{margin-top:var(--s-4);font-size:var(--fs-md);color:var(--text-secondary)}
+  .label{font-size:var(--fs-xs);font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--text-muted)}
+  .subhead{font-size:var(--fs-sm);font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--text-muted);margin:var(--s-10) 0 var(--s-5)}
+
+  /* ── Hero ─────────────────────────────────── */
+  .hero{background:var(--qcs-espresso);color:var(--text-on-dark);border-bottom:5px solid var(--qcs-red);padding:var(--s-16) 0;position:relative;overflow:hidden}
+  .hero .wrap{position:relative;z-index:2}
+  .hero .kicker{font-size:var(--fs-xs);font-weight:700;letter-spacing:var(--ls-wider);text-transform:uppercase;color:var(--qcs-copper)}
+  .hero h1{font-family:var(--font-display);font-weight:600;font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.03;letter-spacing:var(--ls-tight);margin:var(--s-5) 0}
+  .hero h1 em{font-style:normal;color:var(--qcs-red-light)}
+  .hero .lede{max-width:600px;font-size:var(--fs-lg);color:var(--text-on-dark-soft);line-height:1.5}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:var(--s-8);margin-top:var(--s-12);padding-top:var(--s-6);border-top:1px solid rgba(245,241,235,.16)}
+  .hero .meta .k{display:block;font-size:var(--fs-xs);letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--text-on-dark-soft);margin-bottom:4px}
+  .hero .meta .v{display:block;font-size:var(--fs-base);color:var(--text-on-dark);font-weight:600}
+  .hero .wm-mark{position:absolute;right:-30px;top:50%;transform:translateY(-50%);width:400px;opacity:.09;z-index:1;color:var(--qcs-copper)}
+
+  /* ── Note / pillars ───────────────────────── */
+  .note{background:var(--paper);border:1px solid var(--border);border-top:4px solid var(--qcs-red);border-radius:var(--r-xl);padding:var(--s-8) var(--s-10);box-shadow:var(--shadow-card)}
+  .note h3{font-family:var(--font-display);font-size:var(--fs-md);font-weight:600;color:var(--qcs-ink);margin-bottom:var(--s-2)}
+  .note p{color:var(--text-secondary);margin-bottom:var(--s-4)}
+  .note p:last-child{margin-bottom:0}
+  .note strong{color:var(--qcs-ink);font-weight:600}
+  .locks{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-6)}
+  .lock{display:inline-flex;align-items:center;gap:7px;font-size:var(--fs-xs);font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--qcs-ink);background:var(--qcs-copper-tint);border-radius:var(--r-pill);padding:6px 14px}
+  .lock svg{color:var(--qcs-copper-deep)}
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5);margin-top:var(--s-8)}
+  .pillar{background:var(--paper);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s-6)}
+  .pillar .n{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:700;color:var(--qcs-red)}
+  .pillar h4{font-family:var(--font-display);font-weight:600;font-size:var(--fs-md);color:var(--qcs-ink);margin:var(--s-3) 0 var(--s-2)}
+  .pillar p{font-size:var(--fs-sm);color:var(--text-secondary)}
+
+  /* ── Logo ─────────────────────────────────── */
+  .logo-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:var(--s-6);margin-bottom:var(--s-6)}
+  .logo-stage{border-radius:var(--r-xl);display:grid;place-items:center;padding:var(--s-12);border:1px solid var(--border);box-shadow:var(--shadow-card);position:relative}
+  .logo-stage.cream{background:var(--bone)}
+  .logo-stage.dark{background:var(--qcs-espresso);border-color:var(--qcs-espresso)}
+  .logo-stage.red{background:var(--qcs-red);border-color:var(--qcs-red)}
+  .logo-stage .tag{position:absolute;top:12px;left:14px;font-size:10px;font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--text-muted)}
+  .logo-stage.dark .tag,.logo-stage.red .tag{color:rgba(245,241,235,.5)}
+  .lk-h{display:flex;align-items:center;gap:var(--s-4)}
+  .lk-h .name{font-family:var(--font-display);font-weight:600;font-size:1.4rem;letter-spacing:.02em;line-height:1.05}
+  .lk-h .sub{font-family:var(--font-sans);font-size:10px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;margin-top:6px}
+  .lk{display:flex;flex-direction:column;align-items:center;gap:var(--s-3);text-align:center}
+  .lk .name{font-family:var(--font-display);font-weight:600;font-size:1.35rem;letter-spacing:.02em}
+  .lk .sub{font-size:9px;font-weight:600;letter-spacing:.28em;text-transform:uppercase}
+  .logo-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5)}
+  .mini{border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--shadow-card);overflow:hidden;background:var(--paper)}
+  .mini .face{aspect-ratio:1/1;display:grid;place-items:center}
+  .mini .cap{padding:var(--s-3) var(--s-4);border-top:1px solid var(--border);font-size:var(--fs-xs);color:var(--text-secondary)}
+  .mini .cap b{display:block;color:var(--qcs-ink);font-weight:600;font-size:var(--fs-sm)}
+
+  /* ── Colour ───────────────────────────────── */
+  .swrow{display:flex;flex-wrap:wrap;gap:var(--s-3)}
+  .swatch{width:132px;border-radius:var(--r-md);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow-card);background:var(--paper)}
+  .swatch .cap{height:74px}
+  .swatch .meta{padding:8px 10px}
+  .swatch .meta .nm{font-size:var(--fs-xs);font-weight:600;color:var(--qcs-ink)}
+  .swatch .meta .hx{font-family:var(--font-mono);font-size:10px;color:var(--text-muted)}
+
+  /* ── Type ─────────────────────────────────── */
+  .type-grid{display:grid;grid-template-columns:210px 1fr;gap:var(--s-8);align-items:baseline;padding:var(--s-6) 0;border-top:1px solid var(--border)}
+  .type-grid:first-of-type{border-top:0}
+  .type-meta .fam{font-family:var(--font-display);font-weight:600;font-size:var(--fs-lg);color:var(--qcs-ink)}
+  .type-meta .role{font-size:var(--fs-sm);color:var(--text-secondary);margin-top:4px}
+  .type-meta .spec{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-muted);margin-top:var(--s-3)}
+  .spm-display{font-family:var(--font-display);font-weight:600;font-size:2.6rem;line-height:1.05;color:var(--qcs-ink);letter-spacing:var(--ls-tight)}
+  .spm-sans{font-family:var(--font-sans);font-size:1.05rem;line-height:1.6;color:var(--text-secondary)}
+  .spm-mono{font-family:var(--font-mono);font-size:1rem;color:var(--qcs-copper-deep)}
+  .glyphs{font-family:var(--font-display);font-size:1.3rem;letter-spacing:.05em;color:var(--text-muted);margin-top:var(--s-3)}
+
+  /* ── Components ────────────────────────────── */
+  .comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-6)}
+  .panel{background:var(--paper);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--s-6);box-shadow:var(--shadow-card)}
+  .panel>.label{display:block;margin-bottom:var(--s-5)}
+  .btn{font-family:var(--font-sans);font-weight:600;font-size:var(--fs-base);border-radius:var(--r-md);padding:11px 18px;border:1px solid transparent;cursor:pointer;transition:all .15s}
+  .btn-primary{background:var(--qcs-red);color:#fff}
+  .btn-primary:hover{background:var(--qcs-red-deep)}
+  .btn-dark{background:var(--qcs-espresso);color:var(--page)}
+  .btn-dark:hover{background:var(--qcs-espresso-soft)}
+  .btn-ghost{background:transparent;color:var(--qcs-ink);border-color:var(--border-strong)}
+  .btn-ghost:hover{border-color:var(--qcs-red);color:var(--qcs-red)}
+  .btnrow{display:flex;flex-wrap:wrap;gap:var(--s-3);align-items:center}
+  .badges{display:flex;flex-wrap:wrap;gap:var(--s-3)}
+  .tag{font-size:var(--fs-xs);font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;padding:4px 10px;border-radius:var(--r-pill)}
+  .t-instock{background:var(--success-soft);color:#2c6552}
+  .t-low{background:var(--danger-soft);color:var(--qcs-red-deep)}
+  .t-transit{background:var(--info-soft);color:#2b567c}
+  .t-order{background:var(--warning-soft);color:#8a5a1c}
+  .t-warranty{background:var(--qcs-copper-tint);color:var(--qcs-copper-deep)}
+  .field{margin-bottom:var(--s-4)}
+  .field label{display:block;font-size:var(--fs-xs);font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--text-secondary);margin-bottom:6px}
+  .field input{width:100%;font-family:var(--font-sans);font-size:var(--fs-base);padding:11px 13px;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--linen-2);color:var(--qcs-ink)}
+  .field input:focus{outline:2px solid var(--qcs-red);outline-offset:0;border-color:var(--qcs-red);background:#fff}
+  .kpi{background:var(--paper);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s-5);box-shadow:var(--shadow-card)}
+  .kpi .kl{font-size:var(--fs-xs);font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--text-muted)}
+  .kpi .kv{font-family:var(--font-display);font-weight:600;font-size:var(--fs-xl);color:var(--qcs-ink);margin-top:6px}
+  .kpi .ks{font-size:var(--fs-xs);color:var(--success);margin-top:2px;font-weight:600}
+
+  /* ── Machine cards ─────────────────────────── */
+  .mach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5)}
+  .mach-card{background:var(--paper);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--shadow-card);transition:transform .18s,box-shadow .18s}
+  .mach-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+  .mach-card .band{height:6px}
+  .mach-photo{aspect-ratio:4/3;background:var(--bone);display:grid;place-items:center;color:var(--border-strong);border-bottom:1px solid var(--border);position:relative}
+  .mach-photo .ph{font-size:var(--fs-xs);letter-spacing:var(--ls-wide);text-transform:uppercase}
+  .mach-photo .brandtag{position:absolute;top:10px;left:10px;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);background:rgba(255,255,255,.85);padding:3px 8px;border-radius:var(--r-pill)}
+  .mach-body{padding:var(--s-5) var(--s-6) var(--s-6)}
+  .mach-body .type{font-size:var(--fs-xs);letter-spacing:var(--ls-wide);text-transform:uppercase;font-weight:700;color:var(--qcs-copper-deep)}
+  .mach-body h4{font-family:var(--font-display);font-weight:600;font-size:var(--fs-md);color:var(--qcs-ink);margin:6px 0}
+  .mach-body .desc{font-size:var(--fs-sm);color:var(--text-secondary)}
+  .mach-body .row{display:flex;justify-content:space-between;align-items:center;margin-top:var(--s-5);padding-top:var(--s-4);border-top:1px solid var(--border)}
+  .mach-body .sku{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-muted)}
+  .mach-body .price{font-family:var(--font-display);font-weight:600;font-size:var(--fs-md);color:var(--qcs-ink)}
+
+  /* ── OS preview ────────────────────────────── */
+  .app-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:var(--s-6);align-items:start}
+  .os-stage{background:var(--qcs-espresso);border-radius:var(--r-lg);padding:var(--s-6);display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4);box-shadow:var(--shadow-card)}
+  .os-tile{background:var(--paper);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-card)}
+  .os-tile .stripe{height:4px}
+  .os-tile .ot-body{padding:var(--s-4)}
+  .os-tile .ic{width:34px;height:34px;border-radius:var(--r-md);display:grid;place-items:center;color:#fff;margin-bottom:var(--s-3)}
+  .os-tile h5{font-family:var(--font-display);font-size:var(--fs-sm);font-weight:600;color:var(--qcs-ink)}
+  .os-tile p{font-size:10px;color:var(--text-secondary);margin-top:2px;line-height:1.4}
+  .app-cap{font-size:var(--fs-sm);color:var(--text-secondary);margin-top:var(--s-3)}
+  .browser{border:1px solid var(--border-strong);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-card);background:#fff}
+  .browser .bar{height:26px;background:var(--linen-2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:5px;padding:0 10px}
+  .browser .bar i{width:8px;height:8px;border-radius:50%;background:var(--border-strong);display:block}
+  .web-hero{aspect-ratio:16/10;background:linear-gradient(180deg,rgba(36,24,17,0) 30%,rgba(36,24,17,.88) 100%),var(--qcs-espresso-soft);position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:var(--s-6);color:var(--text-on-dark)}
+  .web-hero .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(245,241,235,.26);font-size:var(--fs-xs);letter-spacing:var(--ls-wide);text-transform:uppercase}
+  .web-hero h3{position:relative;font-family:var(--font-display);font-weight:600;font-size:1.6rem;line-height:1.08;letter-spacing:var(--ls-tight)}
+  .web-hero h3 em{font-style:normal;color:var(--qcs-red-light)}
+  .web-hero .cta{position:relative;margin-top:var(--s-4);align-self:flex-start;background:var(--qcs-red);color:#fff;font-weight:700;font-size:var(--fs-xs);letter-spacing:var(--ls-wide);text-transform:uppercase;padding:9px 16px;border-radius:var(--r-md)}
+
+  /* ── Steps ────────────────────────────────── */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5)}
+  .step{background:var(--paper);border:1px solid var(--border);border-top:4px solid var(--qcs-copper);border-radius:var(--r-lg);padding:var(--s-6)}
+  .step .ph{font-size:var(--fs-xs);font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--qcs-copper-deep)}
+  .step .q{font-family:var(--font-display);font-weight:600;font-size:var(--fs-lg);color:var(--qcs-ink);margin:var(--s-2) 0}
+  .step p{font-size:var(--fs-sm);color:var(--text-secondary)}
+
+  footer{background:var(--qcs-espresso);color:var(--text-on-dark-soft);padding:var(--s-12) 0;text-align:center}
+  footer .wm{font-family:var(--font-display);font-weight:600;text-transform:uppercase;letter-spacing:.16em;color:var(--qcs-copper);font-size:1.05rem}
+  footer p{font-size:var(--fs-sm);margin-top:var(--s-3)}
+
+  @media(max-width:900px){
+    .pillars,.mach-grid,.steps,.comp-grid,.logo-hero,.logo-mini,.app-grid{grid-template-columns:1fr}
+    .type-grid{grid-template-columns:1fr;gap:var(--s-3)}
+  }
+</style>
+</head>
+<body>
+
+<!-- Package nav -->
+<div class="pkg-bar">
+  <a class="home" href="#">
+    <svg width="17" height="17" viewBox="0 0 48 48" fill="none"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="3.2"/><path d="M34 22h4a5 5 0 0 1 0 10h-4" stroke="currentColor" stroke-width="3.2"/><path d="M18 8c-1.5 2-1.5 3.5 0 5.5M24 7c-1.5 2-1.5 3.5 0 5.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+    Quality Coffee Systems
+  </a>
+  <nav class="links">
+    <a href="index.html">Proposal</a>
+    <a class="on" href="design-system.html">Design System</a>
+    <a href="operating-system.html">Operating System</a>
+  </nav>
+</div>
+
+<!-- Topbar -->
+<div class="topbar">
+  <div class="mark">
+    <svg width="27" height="27" viewBox="0 0 48 48" fill="none" style="color:var(--qcs-red)"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="3"/><path d="M34 22h4a5 5 0 0 1 0 10h-4" stroke="currentColor" stroke-width="3"/><path d="M18 8c-1.5 2-1.5 3.5 0 5.5M24 7c-1.5 2-1.5 3.5 0 5.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
+    <span class="wm">QCS</span>
+  </div>
+  <nav>
+    <a href="#approach">Approach</a>
+    <a href="#logo">Logo</a>
+    <a href="#colour">Colour</a>
+    <a href="#type">Type</a>
+    <a href="#components">Components</a>
+    <a href="#catalogue">Catalogue</a>
+    <a href="#next">Next</a>
+  </nav>
+  <span class="badge">Design System v1</span>
+</div>
+
+<!-- Hero -->
+<header class="hero">
+  <svg class="wm-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z"/><path d="M34 22h4a5 5 0 0 1 0 10h-4"/><path d="M18 8c-1.5 2-1.5 3.5 0 5.5M24 7c-1.5 2-1.5 3.5 0 5.5"/></svg>
+  <div class="wrap">
+    <div class="kicker">Brand &amp; Design System · Prepared by Forma</div>
+    <h1>Precision in<br>every <em>pour.</em></h1>
+    <p class="lede">The design language for Quality Coffee Systems — Vancouver's espresso equipment specialists since 1998, and the JURA service centre for Western Canada. Engineered, warm, and built to run an operation.</p>
+    <div class="meta">
+      <div><span class="k">Client</span><span class="v">Quality Coffee Systems</span></div>
+      <div><span class="k">Mark</span><span class="v">The Cup &amp; Steam</span></div>
+      <div><span class="k">Palette</span><span class="v">Espresso · Rosso · Copper</span></div>
+      <div><span class="k">Date</span><span class="v">July 2026</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- Approach -->
+<section id="approach">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The approach</span>
+      <h2>Elevated from what you already are</h2>
+      <p>This isn't a rebrand that throws out 25 years of equity. We've taken the QCS identity — the red mark, the Swiss-precise, equipment-forward feel — and resolved it into a full system that can carry a website and, more importantly, an operating system.</p>
+    </div>
+    <div class="note">
+      <h3>Where this lands</h3>
+      <p>We kept your <strong>signature red</strong> and grounded it in a warm <strong>espresso</strong> near-black, with <strong>copper</strong> for craft and a <strong>steel</strong> neutral for the technical, industrial side of the business. Typography pairs an engineered display face (<strong>Space Grotesk</strong>) with a clean Swiss workhorse (<strong>Inter</strong>) and a monospace for the serial numbers, SKUs and part codes an equipment ERP lives on.</p>
+      <p>Everything shown here is built from material <strong>already on your site</strong> — real machines, real brands, real prices, your service model and marquee accounts. Placeholder photography zones are clearly flagged; we swap in your product shots and the official QCS logo once the engagement is signed.</p>
+      <div class="locks">
+        <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Signature · QCS Red</span>
+        <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Palette · Espresso · Copper · Steel</span>
+        <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Voice · Expert, plainspoken</span>
+      </div>
+    </div>
+    <div class="pillars">
+      <div class="pillar"><div class="n">01</div><h4>Engineered, not decorative</h4><p>Clean grids, real model numbers, tight type. It should feel like the machines you sell — precise Swiss and German engineering.</p></div>
+      <div class="pillar"><div class="n">02</div><h4>Espresso, red &amp; copper</h4><p>Warm near-black grounds the system, the red does the pointing, copper carries craft. Restrained, premium, unmistakably coffee.</p></div>
+      <div class="pillar"><div class="n">03</div><h4>Proof in the cup</h4><p>Your service ethos, made visible. Every screen earns trust the way a well-serviced machine does — reliable, transparent, no surprises.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Logo -->
+<section id="logo">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Logo · The Cup &amp; Steam</span>
+      <h2>One mark, many lockups</h2>
+      <p>A clean cup-and-portafilter icon with a rising steam wisp — reads instantly as espresso, holds at any size, and works as a wordmark, an app glyph, and a service-van decal. It pairs with the Space Grotesk wordmark horizontally or stacked.</p>
+    </div>
+    <div class="logo-hero">
+      <div class="logo-stage cream">
+        <span class="tag">Primary · horizontal · on linen</span>
+        <div class="lk-h">
+          <svg width="70" height="70" viewBox="0 0 48 48" fill="none" style="color:var(--qcs-red)"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2.8"/><path d="M34 22h4a5 5 0 0 1 0 10h-4" stroke="currentColor" stroke-width="2.8"/><path d="M18 8c-1.5 2-1.5 3.5 0 5.5M24 7c-1.5 2-1.5 3.5 0 5.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          <div>
+            <div class="name" style="color:var(--qcs-ink)">Quality Coffee Systems</div>
+            <div class="sub" style="color:var(--qcs-copper-deep)">Espresso Equipment · Est. 1998</div>
+          </div>
+        </div>
+      </div>
+      <div class="logo-stage dark">
+        <span class="tag">Reversed · stacked · on espresso</span>
+        <div class="lk">
+          <svg width="58" height="58" viewBox="0 0 48 48" fill="none" style="color:var(--qcs-copper)"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2.8"/><path d="M34 22h4a5 5 0 0 1 0 10h-4" stroke="currentColor" stroke-width="2.8"/><path d="M18 8c-1.5 2-1.5 3.5 0 5.5M24 7c-1.5 2-1.5 3.5 0 5.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          <div class="name" style="color:var(--page)">Quality Coffee Systems</div>
+          <div class="sub" style="color:var(--qcs-copper)">Vancouver · Since 1998</div>
+        </div>
+      </div>
+    </div>
+    <div class="logo-mini">
+      <div class="mini">
+        <div class="face" style="background:var(--qcs-red)"><svg width="60" height="60" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.8"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z"/><path d="M34 22h4a5 5 0 0 1 0 10h-4"/><path d="M18 8c-1.5 2-1.5 3.5 0 5.5M24 7c-1.5 2-1.5 3.5 0 5.5" stroke-linecap="round"/></svg></div>
+        <div class="cap"><b>Icon on red</b>App glyph &amp; favicon</div>
+      </div>
+      <div class="mini">
+        <div class="face" style="background:var(--qcs-espresso)"><div style="width:74px;height:74px;border-radius:var(--r-pill);border:2px solid var(--qcs-copper);display:grid;place-items:center"><svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="var(--qcs-copper)" stroke-width="3"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z"/><path d="M34 22h4a5 5 0 0 1 0 10h-4"/></svg></div></div>
+        <div class="cap"><b>Roundel stamp</b>Service decal &amp; seal</div>
+      </div>
+      <div class="mini">
+        <div class="face" style="background:var(--bone)"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="var(--qcs-ink)" stroke-width="3.4"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z"/><path d="M34 22h4a5 5 0 0 1 0 10h-4"/></svg></div>
+        <div class="cap"><b>Minimum size</b>Holds from 16px up</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Colour -->
+<section id="colour">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Colour · Espresso · Rosso · Copper · Steel</span>
+      <h2>The palette</h2>
+      <p>Warm espresso anchors; linen carries the page; the QCS red is the single pointing accent. Copper adds craft warmth, steel handles the technical/industrial side. Each OS module gets its own accent for instant wayfinding.</p>
+    </div>
+    <div class="subhead">Core</div>
+    <div class="swrow">
+      <div class="swatch"><div class="cap" style="background:#241811"></div><div class="meta"><div class="nm">Espresso</div><div class="hx">#241811 · ink / sidebar</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#3A2A20"></div><div class="meta"><div class="nm">Espresso Soft</div><div class="hx">#3A2A20 · hover</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#C33A2B"></div><div class="meta"><div class="nm">QCS Red</div><div class="hx">#C33A2B · signature</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#9E2C20"></div><div class="meta"><div class="nm">Red Deep</div><div class="hx">#9E2C20 · red text</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#B27A45"></div><div class="meta"><div class="nm">Copper</div><div class="hx">#B27A45 · craft accent</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#6A7580"></div><div class="meta"><div class="nm">Steel</div><div class="hx">#6A7580 · technical</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#F5F1EB;border-bottom:1px solid var(--border)"></div><div class="meta"><div class="nm">Linen</div><div class="hx">#F5F1EB · page</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#FFFFFF;border-bottom:1px solid var(--border)"></div><div class="meta"><div class="nm">Paper</div><div class="hx">#FFFFFF · surface</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#E7DECF"></div><div class="meta"><div class="nm">Border</div><div class="hx">#E7DECF · warm line</div></div></div>
+    </div>
+    <div class="subhead">Semantic status</div>
+    <div class="swrow">
+      <div class="swatch"><div class="cap" style="background:#3F8C6E"></div><div class="meta"><div class="nm">In stock</div><div class="hx">#3F8C6E · success</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#C9852E"></div><div class="meta"><div class="nm">On order</div><div class="hx">#C9852E · warning</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#C0392B"></div><div class="meta"><div class="nm">Low / overdue</div><div class="hx">#C0392B · danger</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#3C6E9E"></div><div class="meta"><div class="nm">In transit</div><div class="hx">#3C6E9E · info</div></div></div>
+    </div>
+    <div class="subhead">Module colour-coding · sidebar wayfinding</div>
+    <div class="swrow">
+      <div class="swatch"><div class="cap" style="background:#C33A2B"></div><div class="meta"><div class="nm">Hub</div><div class="hx">#C33A2B · red</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#3F8C6E"></div><div class="meta"><div class="nm">Inventory</div><div class="hx">#3F8C6E · jade</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#3C6E9E"></div><div class="meta"><div class="nm">Purchasing</div><div class="hx">#3C6E9E · cobalt</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#B27A45"></div><div class="meta"><div class="nm">Sales</div><div class="hx">#B27A45 · copper</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#7A4535"></div><div class="meta"><div class="nm">Machines</div><div class="hx">#7A4535 · roast</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#7A5C9E"></div><div class="meta"><div class="nm">CRM</div><div class="hx">#7A5C9E · plum</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#C9852E"></div><div class="meta"><div class="nm">Service</div><div class="hx">#C9852E · amber</div></div></div>
+      <div class="swatch"><div class="cap" style="background:#6A7580"></div><div class="meta"><div class="nm">Reports</div><div class="hx">#6A7580 · steel</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Type -->
+<section id="type">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Typography</span>
+      <h2>Engineered, clean, technical</h2>
+      <p>A three-voice system: an engineered display face for headings and model names, a neutral Swiss grotesque for everything functional, and a monospace for the serials, SKUs and part codes an equipment business runs on.</p>
+    </div>
+    <div class="type-grid">
+      <div class="type-meta"><div class="fam">Space Grotesk</div><div class="role">Display · headings · model names · KPI values</div><div class="spec">Space Grotesk 500–700 · tracked −0.02em</div></div>
+      <div><div class="spm-display">Precision in every pour</div><div class="glyphs">JURA · CONTI · PROFITEC · 1998 · &amp; ?</div></div>
+    </div>
+    <div class="type-grid">
+      <div class="type-meta"><div class="fam" style="font-family:var(--font-sans);font-weight:700">Inter</div><div class="role">UI · body · navigation · labels</div><div class="spec">Inter 400–700</div></div>
+      <div><div class="spm-sans">Sales orders, purchase orders, machine records, service tickets and inventory in one calm back office. Plainspoken interface copy: Receive, Quote, Dispatch, Book, Invoice. The proof, as always, is in the cup.</div><div class="label" style="margin-top:12px">Eyebrow label · tracked uppercase</div></div>
+    </div>
+    <div class="type-grid">
+      <div class="type-meta"><div class="fam" style="font-family:var(--font-mono);font-size:1.1rem">IBM Plex Mono</div><div class="role">SKUs · serials · part &amp; PO codes</div><div class="spec">IBM Plex Mono 400–500</div></div>
+      <div><div class="spm-mono">JURA-E8-CHR · SN 24-88412 · PO-202607-0043 · PART 68207</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Components -->
+<section id="components">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Components</span>
+      <h2>The building blocks</h2>
+      <p>White surfaces, a top accent stripe for category, soft warm shadows, red primary actions and a red focus ring. The same kit builds every screen of the operating system.</p>
+    </div>
+    <div class="comp-grid">
+      <div class="panel">
+        <span class="label">Buttons</span>
+        <div class="btnrow">
+          <button class="btn btn-primary">New sales order</button>
+          <button class="btn btn-dark">Receive PO</button>
+          <button class="btn btn-ghost">Book service</button>
+        </div>
+        <div class="btnrow" style="margin-top:16px">
+          <button class="btn btn-ghost">View invoice →</button>
+          <span style="font-size:var(--fs-sm);color:var(--text-muted)">Calm states · focus ring in QCS Red</span>
+        </div>
+      </div>
+      <div class="panel">
+        <span class="label">Status badges</span>
+        <div class="badges">
+          <span class="tag t-instock">In stock</span>
+          <span class="tag t-low">Low stock</span>
+          <span class="tag t-transit">In transit</span>
+          <span class="tag t-order">On order</span>
+          <span class="tag t-warranty">Under warranty</span>
+        </div>
+        <div class="badges" style="margin-top:16px">
+          <span class="tag" style="background:var(--info-soft);color:#2b567c">Showroom</span>
+          <span class="tag" style="background:var(--success-soft);color:#2c6552">Delivered</span>
+          <span class="tag" style="background:var(--danger-soft);color:var(--qcs-red-deep)">Service overdue</span>
+        </div>
+      </div>
+      <div class="panel">
+        <span class="label">Inputs</span>
+        <div class="field"><label>Account name</label><input value="Fairmont Hotel Vancouver"></div>
+        <div class="field" style="margin-bottom:0"><label>Machines on contract</label><input value="6"></div>
+      </div>
+      <div class="panel">
+        <span class="label">KPI stat cards</span>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="kpi"><div class="kl">Stock value</div><div class="kv">$412k</div><div class="ks">▲ 4.2% MoM</div></div>
+          <div class="kpi"><div class="kl">Open service</div><div class="kv">18</div><div class="ks" style="color:var(--warning)">6 due today</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subhead">Account card · the CRM spine both sales &amp; service read from</div>
+    <div class="panel" style="max-width:520px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div style="width:42px;height:42px;border-radius:var(--r-pill);background:var(--qcs-espresso);color:var(--qcs-copper);display:grid;place-items:center;font-family:var(--font-display);font-weight:600;font-size:1.1rem">JC</div>
+        <div><div style="font-family:var(--font-display);font-weight:600;font-size:var(--fs-md);color:var(--qcs-ink)">JOEY Restaurants</div><div style="font-size:var(--fs-xs);color:var(--text-muted)">Commercial · Net-30 · since 2016</div></div>
+        <span class="tag t-warranty" style="margin-left:auto">6 machines</span>
+      </div>
+      <div style="display:flex;gap:20px;padding-top:12px;border-top:1px solid var(--border)">
+        <div><div class="label">YTD</div><div style="font-family:var(--font-display);font-weight:600;font-size:var(--fs-lg);color:var(--qcs-copper-deep)">$38,400</div></div>
+        <div><div class="label">Machines</div><div style="font-family:var(--font-display);font-weight:600;font-size:var(--fs-lg);color:var(--qcs-ink)">6</div></div>
+        <div><div class="label">Next service</div><div style="font-family:var(--font-display);font-weight:600;font-size:var(--fs-lg);color:var(--qcs-ink)">Fri</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Catalogue -->
+<section id="catalogue">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Catalogue cards · real machines from your shop</span>
+      <h2>The machine system in action</h2>
+      <p>Every card here is a live product from qualitycoffeesystems.ca — real model, real price, sorted by Commercial / Residential and machine type. A roast-brown stripe marks a machine; the brand tag and SKU keep it technical.</p>
+    </div>
+    <div class="mach-grid">
+      <div class="mach-card">
+        <div class="band" style="background:var(--m-machines)"></div>
+        <div class="mach-photo"><span class="brandtag">JURA</span><span class="ph">Machine photo</span></div>
+        <div class="mach-body">
+          <div class="type">Superauto · Residential</div>
+          <h4>JURA E8 Chrome</h4>
+          <p class="desc">One-touch superautomatic — grind, tamp, brew and clean. A showroom bestseller.</p>
+          <div class="row"><span class="sku">JURA-E8-CHR</span><span class="price">$2,995</span></div>
+        </div>
+      </div>
+      <div class="mach-card">
+        <div class="band" style="background:var(--m-machines)"></div>
+        <div class="mach-photo"><span class="brandtag">Conti</span><span class="ph">Machine photo</span></div>
+        <div class="mach-body">
+          <div class="type">Traditional · Commercial</div>
+          <h4>Conti NG X (Black)</h4>
+          <p class="desc">Barista-grade multi-boiler for busy cafés — high-pressure, robust build.</p>
+          <div class="row"><span class="sku">CONTI-NGX-BLK</span><span class="price" style="color:var(--qcs-copper-deep)">Quote</span></div>
+        </div>
+      </div>
+      <div class="mach-card">
+        <div class="band" style="background:var(--m-machines)"></div>
+        <div class="mach-photo"><span class="brandtag">Profitec</span><span class="ph">Machine photo</span></div>
+        <div class="mach-body">
+          <div class="type">Traditional · Residential</div>
+          <h4>Profitec DRIVE</h4>
+          <p class="desc">Dual-boiler prosumer machine — precise temperature control for the home barista.</p>
+          <div class="row"><span class="sku">PROF-DRIVE-SS</span><span class="price">$4,929</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- In use / OS preview -->
+<section id="applications">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">In use · what comes next</span>
+      <h2>The system, applied</h2>
+      <p>A first glimpse of where this goes — the website hero direction and your operating system launcher. The full interactive OS demo is the companion to this page.</p>
+    </div>
+    <div class="app-grid">
+      <div>
+        <div class="browser">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="web-hero">
+            <div class="ph">Showroom / machine photography</div>
+            <h3>Book a demo. Keep every<br><em>pour golden.</em></h3>
+            <span class="cta">Explore machines →</span>
+          </div>
+        </div>
+        <div class="app-cap">Website hero — direction preview</div>
+      </div>
+      <div>
+        <div class="os-stage">
+          <div class="os-tile"><div class="stripe" style="background:var(--m-inventory)"></div><div class="ot-body"><div class="ic" style="background:var(--m-inventory)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/></svg></div><h5>ERP Core</h5><p>Inventory, purchasing, orders &amp; parts</p></div></div>
+          <div class="os-tile"><div class="stripe" style="background:var(--m-machines)"></div><div class="ot-body"><div class="ic" style="background:var(--m-machines)"><svg width="18" height="18" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z"/><path d="M34 22h4a5 5 0 0 1 0 10h-4"/></svg></div><h5>Machines</h5><p>Commercial &amp; residential catalog</p></div></div>
+          <div class="os-tile"><div class="stripe" style="background:var(--m-crm)"></div><div class="ot-body"><div class="ic" style="background:var(--m-crm)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></div><h5>Booking &amp; CRM</h5><p>Appointments &amp; customer chat</p></div></div>
+          <div class="os-tile"><div class="stripe" style="background:var(--m-service)"></div><div class="ot-body"><div class="ic" style="background:var(--m-service)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M3 13h13l3-3M16 6l3 3M5 21h6M8 17v4"/><circle cx="7" cy="13" r="2"/></svg></div><h5>Service &amp; Dispatch</h5><p>Techs &amp; drivers, live task list</p></div></div>
+        </div>
+        <div class="app-cap">The QCS Operating System — launcher tiles</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Next -->
+<section id="next">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Next · the roadmap</span>
+      <h2>From system to product</h2>
+      <p>The foundations are set. Here's the sequence — your review of this system is the gate to the build.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="ph">Phase 1 · now</div><div class="q">Design system</div><p>This page — logo, colour, type, components and the machine-card system, all grounded in your real catalogue.</p></div>
+      <div class="step"><div class="ph">Phase 2 · demo</div><div class="q">Operating system</div><p>The interactive OS: ERP core, the Machines module, Booking &amp; CRM, and live Service &amp; Delivery dispatch.</p></div>
+      <div class="step"><div class="ph">Phase 3 · build</div><div class="q">QCS OS, live</div><p>Forked from the platform backbone and wired to your WooCommerce store, accounts and service history.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wm">Quality Coffee Systems</div>
+  <p>Brand &amp; Design System · v1 · Prepared by Forma · July 2026</p>
+</footer>
+
+</body>
+</html>

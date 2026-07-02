@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quality Coffee Systems — Operating System Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --qcs-espresso:#241811; --qcs-espresso-2:#2E211A; --qcs-espresso-soft:#3A2A20; --qcs-ink:#211915;
+    --qcs-red:#C33A2B; --qcs-red-light:#DB574A; --qcs-red-deep:#9E2C20;
+    --qcs-copper:#B27A45; --qcs-copper-deep:#8A5C31; --qcs-copper-tint:#F0E4D4;
+    --qcs-steam:#6A7580;
+    --page:#F5F1EB; --paper:#FFFFFF; --linen-2:#FBF7F1; --bone:#F1EADF;
+    --border:#E7DECF; --border-strong:#D8CCB8;
+    --text-primary:#241811; --text-secondary:#5C5148; --text-muted:#8C8074;
+    --text-on-dark:#F5F1EB; --text-on-dark-soft:rgba(245,241,235,.64);
+    --success:#3F8C6E; --warning:#C9852E; --info:#3C6E9E;
+    --m-hub:#C33A2B; --m-erp:#3F8C6E; --m-machines:#7A4535; --m-crm:#7A5C9E; --m-service:#C9852E; --m-reports:#6A7580;
+    --font-display:'Space Grotesk',-apple-system,sans-serif;
+    --font-sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+    --ls-tight:-0.02em; --ls-wide:.08em; --ls-wider:.16em;
+    --r-sm:6px; --r-md:9px; --r-lg:12px; --r-xl:16px; --r-pill:999px;
+    --shadow-card:0 1px 3px rgba(36,24,17,.05), 0 6px 20px rgba(36,24,17,.05);
+    --shadow-lift:0 12px 34px rgba(36,24,17,.16);
+    --s-2:6px;--s-3:10px;--s-4:14px;--s-5:18px;--s-6:24px;--s-8:32px;--s-10:44px;--s-12:56px;--s-16:80px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--page);color:var(--text-primary);font-family:var(--font-sans);line-height:1.62;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+
+  /* Package bar */
+  .pkg-bar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:16px;background:#1B120D;border-bottom:1px solid #3A2A20;padding:0 22px;height:44px}
+  .pkg-bar .home{display:flex;align-items:center;gap:9px;color:var(--qcs-copper);font-weight:600;font-size:13px;letter-spacing:.03em;white-space:nowrap}
+  .pkg-bar .links{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap}
+  .pkg-bar .links a{color:#C9BCA9;font-size:12.5px;padding:6px 12px;border-radius:7px;white-space:nowrap;transition:.15s}
+  .pkg-bar .links a:hover{color:#fff;background:rgba(245,241,235,.08)}
+  .pkg-bar .links a.on{color:#1B120D;background:var(--qcs-copper);font-weight:600}
+  @media(max-width:700px){.pkg-bar .links a:not(.on){display:none}}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:0 var(--s-8)}
+  section{padding:var(--s-16) 0;border-bottom:1px solid var(--border)}
+  section:last-of-type{border-bottom:0}
+  .eyebrow{display:block;font-size:11px;font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--qcs-copper-deep);margin-bottom:var(--s-3)}
+  .sec-head{max-width:760px;margin-bottom:var(--s-10)}
+  .sec-head h2{font-family:var(--font-display);font-size:34px;font-weight:600;letter-spacing:var(--ls-tight);line-height:1.12;color:var(--qcs-ink)}
+  .sec-head p{margin-top:var(--s-4);font-size:16px;color:var(--text-secondary)}
+  p.body{font-size:16px;color:var(--text-secondary);max-width:760px;margin-bottom:var(--s-4)}
+  p.body strong{color:var(--qcs-ink);font-weight:600}
+
+  /* Hero */
+  .hero{background:var(--qcs-espresso);color:var(--text-on-dark);border-bottom:5px solid var(--qcs-red);padding:var(--s-16) 0 var(--s-12);position:relative;overflow:hidden}
+  .hero .wrap{position:relative;z-index:2}
+  .hero .kicker{font-size:11px;font-weight:700;letter-spacing:var(--ls-wider);text-transform:uppercase;color:var(--qcs-copper)}
+  .hero h1{font-family:var(--font-display);font-weight:600;font-size:clamp(2.3rem,5.6vw,4rem);line-height:1.04;letter-spacing:var(--ls-tight);margin:var(--s-5) 0}
+  .hero h1 em{font-style:normal;color:var(--qcs-red-light)}
+  .hero .lede{max-width:620px;font-size:19px;color:var(--text-on-dark-soft);line-height:1.5}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:var(--s-8);margin-top:var(--s-10);padding-top:var(--s-6);border-top:1px solid rgba(245,241,235,.16)}
+  .hero .meta .k{display:block;font-size:11px;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--text-on-dark-soft);margin-bottom:4px}
+  .hero .meta .v{display:block;font-size:14px;color:var(--text-on-dark);font-weight:600}
+  .hero .wm{position:absolute;right:-30px;top:50%;transform:translateY(-50%);width:380px;opacity:.08;z-index:1;color:var(--qcs-copper)}
+
+  /* Launch cards */
+  .launch{background:var(--qcs-espresso-2);padding:var(--s-10) 0}
+  .launch .wrap{position:relative}
+  .launch .lh{font-size:11px;font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--qcs-copper);margin-bottom:var(--s-5)}
+  .lcards{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-5)}
+  @media(max-width:800px){.lcards{grid-template-columns:1fr}}
+  .lcard{display:flex;align-items:center;gap:var(--s-5);background:rgba(245,241,235,.04);border:1px solid rgba(245,241,235,.12);border-radius:var(--r-xl);padding:var(--s-6);transition:.18s;cursor:pointer}
+  .lcard:hover{background:rgba(245,241,235,.08);border-color:var(--qcs-copper);transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+  .lcard .ic{width:52px;height:52px;border-radius:13px;display:grid;place-items:center;color:#fff;flex-shrink:0}
+  .lcard .lt{font-family:var(--font-display);font-weight:600;font-size:18px;color:#fff}
+  .lcard .ld{font-size:13px;color:var(--text-on-dark-soft);margin-top:2px}
+  .lcard .arrow{margin-left:auto;color:var(--qcs-copper);flex-shrink:0}
+
+  /* Blocks */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-5)}
+  @media(max-width:840px){.grid3,.grid2{grid-template-columns:1fr}}
+  .card{background:var(--paper);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s-6);box-shadow:var(--shadow-card)}
+  .card .n{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--qcs-red)}
+  .card h4{font-family:var(--font-display);font-weight:600;font-size:16px;color:var(--qcs-ink);margin:var(--s-3) 0 var(--s-2)}
+  .card p{font-size:13.5px;color:var(--text-secondary)}
+
+  .mod{background:var(--paper);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--s-6);box-shadow:var(--shadow-card);border-top:4px solid var(--acc)}
+  .mod .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--acc);margin-bottom:var(--s-4)}
+  .mod h4{font-family:var(--font-display);font-weight:600;font-size:17px;color:var(--qcs-ink)}
+  .mod .tag{font-size:11px;font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--qcs-copper-deep);margin-top:2px}
+  .mod ul{list-style:none;margin-top:var(--s-4)}
+  .mod li{font-size:13.5px;color:var(--text-secondary);padding:5px 0 5px 20px;position:relative}
+  .mod li::before{content:'';position:absolute;left:2px;top:12px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+
+  /* Roadmap */
+  .phase{display:flex;gap:var(--s-6);padding:var(--s-6) 0;border-top:1px solid var(--border)}
+  .phase:first-child{border-top:0}
+  .phase .pnum{flex-shrink:0;width:56px;height:56px;border-radius:14px;background:var(--qcs-espresso);color:var(--qcs-copper);display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:20px}
+  .phase.now .pnum{background:var(--qcs-red);color:#fff}
+  .phase .pt{font-size:11px;font-weight:700;letter-spacing:var(--ls-wide);text-transform:uppercase;color:var(--qcs-copper-deep)}
+  .phase h4{font-family:var(--font-display);font-weight:600;font-size:19px;color:var(--qcs-ink);margin:2px 0 4px}
+  .phase p{font-size:14px;color:var(--text-secondary);max-width:640px}
+  .phase .pstatus{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 11px;border-radius:var(--r-pill)}
+  .ps-done{background:#DDEFE7;color:#2c6552}
+  .ps-next{background:var(--qcs-copper-tint);color:var(--qcs-copper-deep)}
+
+  /* Note */
+  .note{background:var(--paper);border:1px solid var(--border);border-left:4px solid var(--qcs-copper);border-radius:var(--r-lg);padding:var(--s-6) var(--s-8);box-shadow:var(--shadow-card);max-width:820px}
+  .note h3{font-family:var(--font-display);font-size:16px;font-weight:600;color:var(--qcs-ink);margin-bottom:var(--s-2)}
+  .note p{font-size:14.5px;color:var(--text-secondary)}
+  .note strong{color:var(--qcs-ink);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-6)}
+  .chip{font-family:var(--font-mono);font-size:11.5px;font-weight:500;color:var(--qcs-copper-deep);background:var(--qcs-copper-tint);border-radius:var(--r-pill);padding:5px 12px}
+
+  .datagrid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-4);margin-top:var(--s-8)}
+  @media(max-width:840px){.datagrid{grid-template-columns:1fr 1fr}}
+  .stat{background:var(--paper);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s-5);box-shadow:var(--shadow-card)}
+  .stat .sv{font-family:var(--font-display);font-weight:600;font-size:30px;color:var(--qcs-ink);line-height:1.05}
+  .stat .sl{font-size:12px;color:var(--text-secondary);margin-top:4px}
+
+  /* CTA */
+  .cta-final{background:linear-gradient(120deg,var(--qcs-espresso),var(--qcs-espresso-2));color:var(--text-on-dark);border-radius:var(--r-xl);padding:var(--s-12) var(--s-10);text-align:center;position:relative;overflow:hidden}
+  .cta-final h2{font-family:var(--font-display);font-weight:600;font-size:30px;letter-spacing:var(--ls-tight)}
+  .cta-final p{color:var(--text-on-dark-soft);max-width:560px;margin:var(--s-4) auto 0;font-size:16px}
+  .btnrow{display:flex;gap:var(--s-4);justify-content:center;flex-wrap:wrap;margin-top:var(--s-8)}
+  .btn{font-family:var(--font-sans);font-weight:600;font-size:15px;border-radius:var(--r-md);padding:13px 22px;border:1px solid transparent;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:9px}
+  .btn-red{background:var(--qcs-red);color:#fff}
+  .btn-red:hover{background:var(--qcs-red-deep)}
+  .btn-copper{background:transparent;color:var(--qcs-copper);border-color:var(--qcs-copper)}
+  .btn-copper:hover{background:rgba(178,122,69,.14)}
+
+  footer{background:var(--qcs-espresso);color:var(--text-on-dark-soft);padding:var(--s-12) 0;text-align:center}
+  footer .fwm{font-family:var(--font-display);font-weight:600;text-transform:uppercase;letter-spacing:.16em;color:var(--qcs-copper);font-size:1.05rem}
+  footer p{font-size:13px;margin-top:var(--s-3)}
+</style>
+</head>
+<body>
+
+<div class="pkg-bar">
+  <a class="home" href="#top">
+    <svg width="17" height="17" viewBox="0 0 48 48" fill="none"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="3.2"/><path d="M34 22h4a5 5 0 0 1 0 10h-4" stroke="currentColor" stroke-width="3.2"/><path d="M18 8c-1.5 2-1.5 3.5 0 5.5M24 7c-1.5 2-1.5 3.5 0 5.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+    Quality Coffee Systems
+  </a>
+  <div class="links">
+    <a class="on" href="index.html">Proposal</a>
+    <a href="design-system.html">Design System</a>
+    <a href="operating-system.html">Operating System</a>
+  </div>
+</div>
+
+<!-- Hero -->
+<header class="hero" id="top">
+  <svg class="wm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z"/><path d="M34 22h4a5 5 0 0 1 0 10h-4"/><path d="M18 8c-1.5 2-1.5 3.5 0 5.5M24 7c-1.5 2-1.5 3.5 0 5.5"/></svg>
+  <div class="wrap">
+    <div class="kicker">Proposal · Prepared by Forma · July 2026</div>
+    <h1>One system to<br>run <em>the whole shop.</em></h1>
+    <p class="lede">A purpose-built operating system for Quality Coffee Systems — an ERP that ties your inventory, purchasing, sales, machines, customers and field service into a single back office, branded as yours.</p>
+    <div class="meta">
+      <div><span class="k">Prepared for</span><span class="v">Quality Coffee Systems · Burnaby, BC</span></div>
+      <div><span class="k">Scope</span><span class="v">Design system + Operating System</span></div>
+      <div><span class="k">Focus</span><span class="v">ERP · Machines · Booking/CRM · Service</span></div>
+      <div><span class="k">Prepared by</span><span class="v">Forma</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- Launch -->
+<div class="launch">
+  <div class="wrap">
+    <div class="lh">Open the live demo</div>
+    <div class="lcards">
+      <a class="lcard" href="design-system.html">
+        <div class="ic" style="background:var(--qcs-red)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="12" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="13" r="2.5"/><path d="M12 22a10 10 0 1 1 0-20"/></svg></div>
+        <div><div class="lt">Design System</div><div class="ld">Brand, palette, type & machine cards</div></div>
+        <div class="arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </a>
+      <a class="lcard" href="operating-system.html">
+        <div class="ic" style="background:var(--m-erp)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></div>
+        <div><div class="lt">Operating System</div><div class="ld">Interactive ERP + modules demo</div></div>
+        <div class="arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Summary -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The opportunity</span>
+      <h2>You already run a real operation. It deserves a real system.</h2>
+    </div>
+    <p class="body">For over 25 years QCS has done the hard part — becoming Western Canada's JURA service centre, the authorized service partner for Schaerer, WMF, Conti and Olympia, and the trusted supplier to names like Fairmont, JOEY, UBC and Grouse Mountain. What's missing isn't reputation; it's a single place where the <strong>whole business runs</strong>.</p>
+    <p class="body">Today the machine catalogue lives in WooCommerce, purchasing and stock live in spreadsheets and heads, service history lives in a technician's memory, and customer conversations are scattered across phone, email and WhatsApp. This proposal replaces that with <strong>one operating system</strong> — an ERP core with a Machines catalogue, a Booking &amp; CRM with customer chat, and live Service &amp; Delivery dispatch, all sharing the same accounts and equipment records.</p>
+    <div class="datagrid">
+      <div class="stat"><div class="sv">1</div><div class="sl">back office instead of six tools</div></div>
+      <div class="stat"><div class="sv">16</div><div class="sl">brands, one catalogue</div></div>
+      <div class="stat"><div class="sv">148</div><div class="sl">machines trackable under contract</div></div>
+      <div class="stat"><div class="sv">0</div><div class="sl">double entry between sales &amp; service</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- What we're proposing -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">What we're proposing</span>
+      <h2>The QCS Operating System</h2>
+      <p>Six modules on one shared spine. The ERP is the focus; everything else reads from the same live data — so a driver who flags a machine on delivery creates a service lead without anyone re-typing a thing.</p>
+    </div>
+    <div class="grid3">
+      <div class="mod" style="--acc:var(--m-erp)">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/></svg></div>
+        <h4>ERP Core</h4>
+        <div class="tag">The focus</div>
+        <ul><li>Inventory &amp; stock — showroom + warehouse</li><li>Purchasing &amp; suppliers, with lead times</li><li>Sales orders &amp; invoicing (web + showroom)</li><li>Parts &amp; warranty registry</li></ul>
+      </div>
+      <div class="mod" style="--acc:var(--m-machines)">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6"><path d="M12 20h20a2 2 0 0 1 2 2v3a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 25v-3a2 2 0 0 1 2-2Z"/><path d="M34 22h4a5 5 0 0 1 0 10h-4"/></svg></div>
+        <h4>Machines</h4>
+        <div class="tag">Commercial · Residential</div>
+        <ul><li>Sorted by type — Traditional, Superauto, Grinders</li><li>Price, on-hand stock &amp; parts per model</li><li>Warranty terms and service history</li><li>Seeded from your real catalogue</li></ul>
+      </div>
+      <div class="mod" style="--acc:var(--m-crm)">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></div>
+        <h4>Booking &amp; CRM</h4>
+        <div class="tag">Talk to customers</div>
+        <ul><li>Customer chat in one shared inbox</li><li>Appointment &amp; consultation booking</li><li>Account book — commercial &amp; residential</li><li>Feeds sales and service alike</li></ul>
+      </div>
+      <div class="mod" style="--acc:var(--m-service)">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.3L4 17v3h3l5.4-5.3a4 4 0 0 0 5.3-5.4l-2.5 2.5-2.1-.5-.5-2.1 2.6-2.4Z"/></svg></div>
+        <h4>Service &amp; Dispatch</h4>
+        <div class="tag">Techs &amp; drivers</div>
+        <ul><li>Live daily task list per technician / driver</li><li>Route map, ETAs &amp; job status</li><li>Service checklists + parts auto-deducted</li><li>Proof of delivery on machine drop-offs</li></ul>
+      </div>
+      <div class="mod" style="--acc:var(--m-hub)">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 13h7V4H4v9Zm0 7h7v-5H4v5Zm9 0h7V11h-7v9Zm0-16v5h7V4h-7Z"/></svg></div>
+        <h4>Control Centre</h4>
+        <div class="tag">Everything at a glance</div>
+        <ul><li>KPIs across sales, stock &amp; service</li><li>Cross-module activity feed</li><li>"Needs attention" — low stock, overdue service</li><li>One launcher for the whole team</li></ul>
+      </div>
+      <div class="mod" style="--acc:var(--m-reports)">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+        <h4>Reports</h4>
+        <div class="tag">Know your numbers</div>
+        <ul><li>Sales by channel &amp; brand</li><li>Service SLA &amp; first-time-fix rate</li><li>Inventory turns &amp; attach rate</li><li>Warranty-renewal pipeline</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Grounded in real data -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Not a mockup</span>
+      <h2>Grounded in your real catalogue</h2>
+    </div>
+    <div class="note">
+      <h3>Everything in the demo is real</h3>
+      <p>The Machines module, prices and accounts in the interactive OS are pulled straight from <strong>qualitycoffeesystems.ca</strong> — real models, real prices, your four machine types and your marquee customers. The design language is <strong>elevated from your existing brand</strong>: your signature red, grounded in espresso, copper and steel. Photo zones and the logo are clearly flagged as placeholders — we swap in your product shots and official mark on signing.</p>
+      <div class="chips">
+        <span class="chip">JURA GIGA X8 · $10,995</span>
+        <span class="chip">Profitec DRIVE · $4,929</span>
+        <span class="chip">Olympia Cremina SL · $5,950</span>
+        <span class="chip">Conti NG X · Quote</span>
+        <span class="chip">Compak E8 OD · $3,599</span>
+        <span class="chip">16 brands</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Roadmap -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The engagement</span>
+      <h2>How we get there</h2>
+      <p>Three phases. The first two are already in your hands as this package — your review is the gate to the build.</p>
+    </div>
+    <div class="phase">
+      <div class="pnum">1</div>
+      <div>
+        <div class="pt">Phase 1 · delivered</div>
+        <h4>Design system</h4>
+        <p>The visual foundation — logo, palette, typography, components and the machine-card system, all grounded in your real catalogue. Open it from the top bar.</p>
+        <span class="pstatus ps-done">✓ In this package</span>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="pnum">2</div>
+      <div>
+        <div class="pt">Phase 2 · delivered</div>
+        <h4>Operating System demo</h4>
+        <p>The interactive prototype: ERP core, Machines, Booking &amp; CRM, and live Service &amp; Delivery dispatch — clickable, on your brand, seeded with real data. Open it from the top bar.</p>
+        <span class="pstatus ps-done">✓ In this package</span>
+      </div>
+    </div>
+    <div class="phase now">
+      <div class="pnum">3</div>
+      <div>
+        <div class="pt">Phase 3 · the build</div>
+        <h4>QCS OS, live</h4>
+        <p>The system built for real on our platform backbone and wired to your WooCommerce store, accounts and service history — starting with the ERP core and Machines, then Booking/CRM and Service &amp; Dispatch. Scoped in sprints, with pricing provided alongside this proposal.</p>
+        <span class="pstatus ps-next">Next — on your go-ahead</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Why us -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Why this, not a generic SaaS</span>
+      <h2>Built for how QCS actually works</h2>
+    </div>
+    <div class="grid3">
+      <div class="card"><div class="n">01</div><h4>One shared spine</h4><p>Sales and service read the same accounts and equipment records. A flagged machine on delivery becomes a service lead — no double entry, no gaps.</p></div>
+      <div class="card"><div class="n">02</div><h4>Equipment-first</h4><p>Most ERPs are built for boxes of product. This one is built around machines under contract, serial numbers, parts and warranties — the way an equipment dealer runs.</p></div>
+      <div class="card"><div class="n">03</div><h4>Yours, end to end</h4><p>Your brand, your catalogue, your data. Not a rented dashboard — an operating system that looks and works like Quality Coffee Systems.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Final CTA -->
+<section>
+  <div class="wrap">
+    <div class="cta-final">
+      <h2>Ready to walk through it?</h2>
+      <p>Open the design system and the interactive operating system, click through every module, and picture your team running the day from one screen.</p>
+      <div class="btnrow">
+        <a class="btn btn-red" href="operating-system.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/></svg> Open the Operating System</a>
+        <a class="btn btn-copper" href="design-system.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="7" cy="8" r="2.5"/><circle cx="6.5" cy="13" r="2.5"/><path d="M12 22a10 10 0 1 1 0-20"/></svg> View the Design System</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="fwm">Quality Coffee Systems</div>
+  <p>Operating System Proposal · Prepared by Forma · July 2026</p>
+</footer>
+
+</body>
+</html>
